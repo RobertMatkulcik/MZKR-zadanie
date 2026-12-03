@@ -13,7 +13,7 @@
   <tbody>
     <% current_cart.items.each do |item| %>
       <tr>
-        <td><%= item.product.name %></td>
+        <td><%= item.product.full_name %></td>
         <td><%= price(item.product.price_cents) %></td>
         <td><%= item.quantity %></td>
         <td><%= price(item.total_cents) %></td>

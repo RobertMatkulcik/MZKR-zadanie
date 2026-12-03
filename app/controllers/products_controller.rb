@@ -1,6 +1,6 @@
 class ProductsController < ApplicationController
   def index
-    @products = Product.alphabetical
+    @products = Product.includes(:category).alphabetical
   end
 
   def show

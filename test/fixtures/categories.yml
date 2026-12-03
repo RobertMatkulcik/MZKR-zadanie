@@ -1,0 +1,11 @@
+guitars:
+  name: Electric Guitars
+  slug: electric-guitars
+
+accessories:
+  name: Accessories
+  slug: accessories
+
+empty:
+  name: Wind Instruments
+  slug: wind-instruments

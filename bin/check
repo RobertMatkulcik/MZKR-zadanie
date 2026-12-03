@@ -11,13 +11,13 @@ echo "==> Building image"
 docker compose build --quiet
 
 echo "==> Running bin/ci"
-docker compose run --rm --no-deps web bin/ci
+docker compose run --rm web bin/ci
 
 echo "==> Booting the app"
 docker compose up --detach --wait
 
 status=0
-for path in /up / /products/1 /cart "$@"; do
+for path in /up / /products /categories/electric-guitars /cart "$@"; do
   code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}${path}")
   echo "GET ${path} -> ${code}"
   [ "$code" = "200" ] || status=1

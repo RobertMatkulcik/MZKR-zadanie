@@ -17,7 +17,7 @@
     <tbody>
       <% @items.each do |item| %>
         <tr>
-          <td><%= link_to item.product.name, item.product %></td>
+          <td><%= link_to item.product.full_name, item.product %></td>
           <td><%= price(item.product.price_cents) %></td>
           <td>
             <%= form_with url: cart_item_path(item.product), method: :patch do |form| %>

@@ -11,19 +11,25 @@ class Order < ApplicationRecord
   validate :items_must_be_in_stock, on: :create
 
   # Turns the cart into an order. Everything happens in a single transaction:
-  # products are locked, stock is verified against fresh data, the order is
-  # saved and the stock is decreased. If anything fails, nothing is written
-  # and the returned order carries the validation errors.
+  # product rows are locked (SELECT ... FOR UPDATE), stock is verified against
+  # fresh data, the order is saved and the stock is decreased. If anything
+  # fails, nothing is written and the returned order carries the errors.
   def self.place(cart:, attributes:)
     order = new(attributes)
+    items = cart.items
 
     transaction do
-      cart.items.each do |item|
-        product = Product.lock.find(item.product.id)
+      # Rows are always locked in the same order (by id), so two concurrent
+      # orders containing the same products cannot deadlock each other.
+      products = Product.where(id: items.map { |item| item.product.id }).order(:id).lock.index_by(&:id)
+
+      items.each do |item|
+        product = products[item.product.id]
+        next if product.nil?
 
         order.order_items.build(
           product: product,
-          product_name: product.name,
+          product_name: product.full_name,
           unit_price_cents: product.price_cents,
           quantity: item.quantity
         )

@@ -1,0 +1,7 @@
+<h1><%= @category.name %></h1>
+
+<% if @products.empty? %>
+  <p>There are no products in this category yet.</p>
+<% else %>
+  <%= render "products/table", products: @products %>
+<% end %>

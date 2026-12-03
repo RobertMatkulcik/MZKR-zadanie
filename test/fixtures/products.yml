@@ -1,17 +1,23 @@
-mug:
-  name: Ceramic Mug
-  description: Hand-glazed 350 ml mug.
-  price_cents: 1290
+guitar:
+  category: guitars
+  brand: Yamaha
+  name: Pacifica 112V
+  description: Versatile electric guitar.
+  price_cents: 27900
   stock: 10
 
-pins:
-  name: Enamel Pin Set
-  description: Set of three enamel pins.
+strings:
+  category: accessories
+  brand: Ernie Ball
+  name: Regular Slinky
+  description: Set of strings for electric guitar.
   price_cents: 650
   stock: 2
 
-beanie:
-  name: Merino Beanie
-  description: Warm beanie made of merino wool.
-  price_cents: 2490
+amp:
+  category: guitars
+  brand: Boss
+  name: Katana 50
+  description: Guitar combo amplifier.
+  price_cents: 24900
   stock: 0

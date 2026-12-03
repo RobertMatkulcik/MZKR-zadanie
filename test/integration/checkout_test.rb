@@ -16,15 +16,15 @@ class CheckoutTest < ActionDispatch::IntegrationTest
 
   test "customer picks a product and orders it" do
     get root_path
-    assert_select "td", text: "Ceramic Mug"
+    assert_select "td", text: "Yamaha Pacifica 112V"
 
-    post cart_items_path, params: { product_id: products(:mug).id, quantity: 2 }
+    post cart_items_path, params: { product_id: products(:guitar).id, quantity: 2 }
     follow_redirect!
     assert_select "a", text: "Proceed to checkout"
 
     get new_order_path
     assert_response :success
-    assert_select "tfoot th", text: "25,80 €"
+    assert_select "tfoot th", text: "558,00 €"
 
     assert_difference -> { Order.count } => 1, -> { OrderItem.count } => 1 do
       post orders_path, params: @order_params
@@ -34,10 +34,10 @@ class CheckoutTest < ActionDispatch::IntegrationTest
     assert_redirected_to order_path(order)
     follow_redirect!
     assert_select "h1", text: "Order #{order.number}"
-    assert_select "td", text: "Ceramic Mug"
-    assert_select "tfoot th", text: "25,80 €"
+    assert_select "td", text: "Yamaha Pacifica 112V"
+    assert_select "tfoot th", text: "558,00 €"
 
-    assert_equal 8, products(:mug).reload.stock
+    assert_equal 8, products(:guitar).reload.stock
 
     get cart_path
     assert_select "p", text: "Your cart is empty."
@@ -54,7 +54,7 @@ class CheckoutTest < ActionDispatch::IntegrationTest
   end
 
   test "invalid delivery details re-render the form and keep the cart" do
-    post cart_items_path, params: { product_id: products(:mug).id }
+    post cart_items_path, params: { product_id: products(:guitar).id }
 
     assert_no_difference -> { Order.count } do
       post orders_path, params: { order: { customer_name: "", email: "nope" } }
@@ -65,23 +65,23 @@ class CheckoutTest < ActionDispatch::IntegrationTest
     assert_select "#error_explanation li", text: "Email is invalid"
 
     get cart_path
-    assert_select "td", text: "Ceramic Mug"
+    assert_select "td", text: "Yamaha Pacifica 112V"
   end
 
   test "order is refused when the product sold out in the meantime" do
-    post cart_items_path, params: { product_id: products(:pins).id, quantity: 2 }
-    products(:pins).update!(stock: 0)
+    post cart_items_path, params: { product_id: products(:strings).id, quantity: 2 }
+    products(:strings).update!(stock: 0)
 
     assert_no_difference -> { Order.count } do
       post orders_path, params: @order_params
     end
 
     assert_response :unprocessable_content
-    assert_select "#error_explanation li", text: "Enamel Pin Set is sold out."
+    assert_select "#error_explanation li", text: "Ernie Ball Regular Slinky is sold out."
   end
 
   test "order detail is reachable only through its token" do
-    post cart_items_path, params: { product_id: products(:mug).id }
+    post cart_items_path, params: { product_id: products(:guitar).id }
     post orders_path, params: @order_params
     order = Order.last
 
@@ -93,7 +93,7 @@ class CheckoutTest < ActionDispatch::IntegrationTest
   end
 
   test "missing order parameters respond with 400" do
-    post cart_items_path, params: { product_id: products(:mug).id }
+    post cart_items_path, params: { product_id: products(:guitar).id }
 
     post orders_path, params: {}
 

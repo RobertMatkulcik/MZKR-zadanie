@@ -4,7 +4,7 @@ module Admin
   class OrdersTest < ActionDispatch::IntegrationTest
     setup do
       cart = Cart.new({})
-      cart.add(products(:mug), 2)
+      cart.add(products(:guitar), 2)
       @order = Order.place(cart: cart, attributes: {
         customer_name: "Jana Nováková",
         email: "jana@example.com",
@@ -57,7 +57,7 @@ module Admin
 
       assert_redirected_to admin_order_path(@order)
       assert @order.reload.cancelled?
-      assert_equal 10, products(:mug).reload.stock
+      assert_equal 10, products(:guitar).reload.stock
     end
 
     test "a shipped order cannot be cancelled" do

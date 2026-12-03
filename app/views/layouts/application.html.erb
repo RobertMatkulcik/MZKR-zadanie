@@ -21,9 +21,15 @@
 
   <body>
     <nav>
-      <%= link_to "Products", root_path %> |
+      <%= link_to "All products", root_path %> |
       <%= link_to "Cart (#{current_cart.count})", cart_path %> |
       <%= link_to "Admin", admin_root_path %>
+    </nav>
+
+    <nav aria-label="Categories">
+      <% Category.alphabetical.each do |category| %>
+        <%= link_to category.name, category %>
+      <% end %>
     </nav>
 
     <% flash.each do |type, message| %>
