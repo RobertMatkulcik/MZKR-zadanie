@@ -97,6 +97,37 @@ class OrderTest < ActiveSupport::TestCase
     assert Product.exists?(products(:mug).id)
   end
 
+  test "shipping is possible only once" do
+    @cart.add(products(:mug), 1)
+    order = Order.place(cart: @cart, attributes: @attributes)
+
+    assert order.ship
+    assert order.reload.shipped?
+    assert_not order.ship
+    assert_not order.cancel
+  end
+
+  test "cancelling returns the items to stock" do
+    @cart.add(products(:mug), 3)
+    order = Order.place(cart: @cart, attributes: @attributes)
+    assert_equal 7, products(:mug).reload.stock
+
+    assert order.cancel
+
+    assert order.reload.cancelled?
+    assert_equal 10, products(:mug).reload.stock
+  end
+
+  test "cancelling twice does not return the stock twice" do
+    @cart.add(products(:mug), 3)
+    order = Order.place(cart: @cart, attributes: @attributes)
+
+    order.cancel
+    assert_not order.cancel
+
+    assert_equal 10, products(:mug).reload.stock
+  end
+
   test "formats the order number" do
     order = Order.new(id: 42)
 

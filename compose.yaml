@@ -4,6 +4,9 @@ services:
     user: "${UID:-1000}:${GID:-1000}"
     ports:
       - "${PORT:-3000}:3000"
+    environment:
+      ADMIN_USER: "${ADMIN_USER:-admin}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-admin}"
     volumes:
       - .:/app
     healthcheck:

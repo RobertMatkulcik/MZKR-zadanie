@@ -17,7 +17,7 @@ echo "==> Booting the app"
 docker compose up --detach --wait
 
 status=0
-for path in /up / "$@"; do
+for path in /up / /products/1 /cart "$@"; do
   code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}${path}")
   echo "GET ${path} -> ${code}"
   [ "$code" = "200" ] || status=1

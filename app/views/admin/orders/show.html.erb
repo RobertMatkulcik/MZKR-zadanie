@@ -1,0 +1,10 @@
+<h1>Order <%= @order.number %></h1>
+
+<%= render "orders/details", order: @order %>
+
+<% if @order.received? %>
+  <%= button_to "Mark as shipped", ship_admin_order_path(@order), method: :patch %>
+  <%= button_to "Cancel order", cancel_admin_order_path(@order), method: :patch %>
+<% end %>
+
+<p><%= link_to "Back to orders", admin_orders_path %></p>

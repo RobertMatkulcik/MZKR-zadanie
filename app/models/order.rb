@@ -41,6 +41,29 @@ class Order < ApplicationRecord
     order
   end
 
+  # Returns false when the order is not waiting for shipment any more.
+  def ship
+    with_lock do
+      next false unless received?
+
+      shipped!
+    end
+  end
+
+  # Cancels the order and puts the ordered quantities back in stock.
+  def cancel
+    with_lock do
+      next false unless received?
+
+      order_items.each do |item|
+        product = item.product.lock!
+        product.update!(stock: product.stock + item.quantity)
+      end
+
+      cancelled!
+    end
+  end
+
   def to_param
     token
   end
