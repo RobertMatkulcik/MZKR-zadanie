@@ -5,4 +5,7 @@ Rails.application.routes.draw do
   root "products#index"
 
   resources :products, only: %i[index show]
+
+  resource :cart, only: :show
+  resources :cart_items, only: %i[create update destroy], param: :product_id
 end

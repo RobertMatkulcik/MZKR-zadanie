@@ -21,7 +21,8 @@
 
   <body>
     <nav>
-      <%= link_to "Products", root_path %>
+      <%= link_to "Products", root_path %> |
+      <%= link_to "Cart (#{current_cart.count})", cart_path %>
     </nav>
 
     <% flash.each do |type, message| %>

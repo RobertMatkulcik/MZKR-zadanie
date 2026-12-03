@@ -6,6 +6,7 @@
       <th>Product</th>
       <th>Price</th>
       <th>Availability</th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
@@ -14,6 +15,7 @@
         <td><%= link_to product.name, product %></td>
         <td><%= price(product.price_cents) %></td>
         <td><%= render "products/availability", product: product %></td>
+        <td><%= render "products/add_to_cart", product: product %></td>
       </tr>
     <% end %>
   </tbody>
