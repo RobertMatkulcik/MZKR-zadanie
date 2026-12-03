@@ -20,10 +20,17 @@ inštancia má naplnený katalóg.
 | Čo | Kde |
 | --- | --- |
 | Obchod | <http://localhost:3000> |
-| Administrácia objednávok | <http://localhost:3000/admin> (meno `admin`, heslo `admin`) |
+| Administrácia objednávok | <http://localhost:3000/admin> |
 
-Nastaviteľné cez premenné prostredia: `PORT` (predvolene 3000), `ADMIN_USER`,
-`ADMIN_PASSWORD`.
+Účty vytvorené seederom pri lokálnom behu:
+
+| Rola | E-mail | Heslo |
+| --- | --- | --- |
+| Administrátor | `admin@example.com` | `admin12345` |
+| Zákazník | `customer@example.com` | `customer12345` |
+
+Nastaviteľné cez premenné prostredia: `PORT` (predvolene 3000), `ADMIN_EMAIL`,
+`ADMIN_PASSWORD` (použijú sa pri vytvorení administrátora seederom).
 
 Čistý štart (zmazanie dát vrátane databázy): `docker compose down -v`.
 
@@ -55,15 +62,21 @@ však pre tento repozitár vypnuté.
   stránka s číslom objednávky.
 - **Sklad** – objednávka zníži stav skladu; ak sa tovar medzičasom vypredal,
   objednávka sa odmietne ako celok a nič sa nezapíše.
+- **Zákaznícky účet** – registrácia, prihlásenie, odhlásenie, história
+  vlastných objednávok a predvyplnené údaje pri objednávke. Nákup bez
+  registrácie ostáva možný.
 - **Administrácia** – zoznam a detail objednávok, označenie ako odoslaná,
-  zrušenie (vráti tovar na sklad), prihlásenie a odhlásenie.
+  zrušenie (vráti tovar na sklad); prístupná len používateľom s rolou admin.
 
 ## Predpoklady a rozhodnutia
 
 **Zákazník a objednávka**
 
-- Nákup prebieha bez registrácie. Zákazník zadá kontaktné a doručovacie údaje
-  priamo pri objednávke.
+- Registrácia je dobrovoľná. Hosť zadá kontaktné a doručovacie údaje priamo
+  pri objednávke; prihlásenému zákazníkovi sa meno a e-mail predvyplnia
+  a objednávka sa mu zapíše do histórie.
+- Zákazníci aj administrátori sú v jednej tabuľke `users` a líšia sa rolou.
+  Prihlasujú sa tým istým formulárom.
 - Platba sa nerieši (podľa zadania); predpokladá sa dobierka. Doprava je
   jediná a zadarmo.
 - Ceny sú konečné a v eurách, DPH sa osobitne nepočíta.
@@ -104,24 +117,27 @@ však pre tento repozitár vypnuté.
 
 **Administrácia**
 
-- Jeden administrátor, prihlásenie formulárom, stav prihlásenia je v session
-  a dá sa odhlásiť. Meno a heslo sa berú z premenných prostredia, používateľské
-  účty v databáze by boli nad rámec zadania. Predvolené `admin` / `admin`
-  platí len pre lokálny vývoj a testy; mimo nich aplikácia bez nastaveného
-  `ADMIN_PASSWORD` prihlásenie neumožní.
-- Prihlasovanie je obmedzené na 10 pokusov za 3 minúty a údaje sa porovnávajú
-  v konštantnom čase.
+- Administrátor je používateľ s rolou `admin`. Rola sa nedá získať
+  registráciou ani cez formulár; prvého administrátora vytvára seeder z
+  `ADMIN_EMAIL` a `ADMIN_PASSWORD`. Predvolené heslo existuje len pre lokálny
+  vývoj a testy, inde seeder bez `ADMIN_PASSWORD` skončí chybou.
+- Zákazníkovi sa administrácia tvári ako neexistujúca stránka (404).
 - Správa katalógu cez UI nie je súčasťou; kategórie a produkty sa plnia cez
   seeder (`db/seeds.rb`).
 
 **Bezpečnosť**
 
-- Administrátor je po 30 minútach nečinnosti odhlásený. Session je uložená
-  v šifrovanej cookie, ktorá sa na serveri nedá zneplatniť; časový limit tak
-  obmedzuje aj použiteľnosť prípadnej uniknutej cookie.
+- Heslá sa ukladajú len ako bcrypt hash, minimálna dĺžka je 8 znakov.
+- Prihlásenie trvá rovnako dlho pre existujúci aj neexistujúci e-mail a vracia
+  rovnakú hlášku, takže neprezrádza, ktoré účty existujú.
+- Session je v šifrovanej cookie, ktorá sa na serveri nedá zneplatniť. Preto sa
+  pri každej požiadavke overuje, že účet stále existuje a že session nebola
+  nečinná dlhšie než limit: 30 minút pre administrátora, 14 dní pre zákazníka.
+- Pri prihlásení sa session vymení za novú (ochrana proti session fixation),
+  košík sa pritom zachová.
 - Počet pokusov je obmedzený podľa IP adresy: prihlásenie 10 za 3 minúty,
-  vytvorenie objednávky 10 za 10 minút (brzda proti hromadnému vykupovaniu
-  skladu skriptom).
+  registrácia 10 za 10 minút, vytvorenie objednávky 10 za 10 minút (brzda
+  proti hromadnému vykupovaniu skladu skriptom).
 - Content Security Policy povoľuje len vlastný pôvod, skripty sú zakázané
   úplne a stránky sa nedajú vložiť do rámu.
 - Stránky s osobnými údajmi (objednávka, administrácia) sa neukladajú do cache
@@ -129,9 +145,10 @@ však pre tento repozitár vypnuté.
   sa nezapisujú do logov.
 - Ceny, názvy a sklad sa nikdy neberú z požiadavky klienta, vždy z databázy;
   formulár objednávky prijíma len vymenované polia.
-- Známe obmedzenia: jeden administrátorský účet s heslom v premennej
-  prostredia (bez dvojfaktorového overenia a bez audit logu), limit pokusov
-  je viazaný na IP adresu a kto pozná odkaz na objednávku, vidí jej údaje.
+- Známe obmedzenia: chýba obnova a zmena hesla, overenie e-mailu pri
+  registrácii, dvojfaktorové overenie a audit log administrácie. Registrácia
+  prezradí, že e-mail je už použitý. Limit pokusov je viazaný na IP adresu.
+  Kto pozná odkaz na objednávku, vidí jej údaje (aby fungoval aj nákup hosťa).
 
 **Technické**
 
@@ -146,4 +163,4 @@ však pre tento repozitár vypnuté.
 
 Správa katalógu v administrácii, vyhľadávanie a filtrovanie, obrázky produktov,
 potvrdzovacie e-maily, stránkovanie katalógu,
-spôsoby dopravy a platby, DPH, používateľské účty s históriou objednávok.
+spôsoby dopravy a platby, DPH, obnova hesla a uložené adresy zákazníka.
