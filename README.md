@@ -42,6 +42,10 @@ Brakeman, testy, seedy) a nakoniec overí, že bežiaca aplikácia odpovedá cez
 
 Samotné testy: `docker compose run --rm web bin/rails test`.
 
+Kontroly sa spúšťajú lokálne. V repozitári je pripravená aj konfigurácia pre
+GitHub Actions (`.github/workflows/ci.yml`) s rovnakými krokmi; Actions sú
+však pre tento repozitár vypnuté.
+
 ## Čo aplikácia vie
 
 - **Katalóg** – kategórie, zoznam produktov a detail so značkou, cenou
