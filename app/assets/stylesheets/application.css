@@ -73,6 +73,26 @@ h2 {
   gap: 1.25rem;
 }
 
+.site-header nav {
+  align-items: center;
+}
+
+.site-header form {
+  margin: 0;
+}
+
+.site-header button.link {
+  padding: 0;
+  background: none;
+  color: #ffffff;
+  font-weight: 400;
+}
+
+.site-header button.link:hover {
+  background: none;
+  text-decoration: underline;
+}
+
 .site-header .cart-link {
   font-weight: 600;
 }
@@ -215,6 +235,7 @@ td form {
 input[type="text"],
 input[type="email"],
 input[type="tel"],
+input[type="password"],
 input[type="number"],
 textarea {
   padding: 0.45rem 0.6rem;
@@ -279,6 +300,7 @@ button.danger {
 .checkout-form input[type="text"],
 .checkout-form input[type="email"],
 .checkout-form input[type="tel"],
+.checkout-form input[type="password"],
 .checkout-form textarea {
   width: 100%;
 }

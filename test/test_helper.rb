@@ -13,3 +13,11 @@ module ActiveSupport
     # Add more helper methods to be used by all tests here...
   end
 end
+
+module ActionDispatch
+  class IntegrationTest
+    def log_in_as_admin
+      post admin_session_path, params: { name: "admin", password: "admin" }
+    end
+  end
+end

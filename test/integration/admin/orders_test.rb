@@ -12,48 +12,46 @@ module Admin
         city: "Bratislava",
         postal_code: "811 01"
       })
-      @auth = {
-        "Authorization" => ActionController::HttpAuthentication::Basic.encode_credentials("admin", "admin")
-      }
     end
 
-    test "requires authentication" do
+    test "requires a logged-in administrator" do
       get admin_orders_path
-      assert_response :unauthorized
+      assert_redirected_to new_admin_session_path
+
+      get admin_order_path(@order)
+      assert_redirected_to new_admin_session_path
 
       patch cancel_admin_order_path(@order)
-      assert_response :unauthorized
+      assert_redirected_to new_admin_session_path
       assert @order.reload.received?
     end
 
-    test "rejects wrong credentials" do
-      get admin_orders_path, headers: {
-        "Authorization" => ActionController::HttpAuthentication::Basic.encode_credentials("admin", "wrong")
-      }
-
-      assert_response :unauthorized
-    end
-
     test "lists orders and shows a detail" do
-      get admin_orders_path, headers: @auth
+      log_in_as_admin
+
+      get admin_orders_path
       assert_response :success
       assert_select "td", text: @order.number
       assert_select "td", text: "Jana Nováková"
 
-      get admin_order_path(@order), headers: @auth
+      get admin_order_path(@order)
       assert_response :success
       assert_select "h1", text: "Order #{@order.number}"
     end
 
     test "marks an order as shipped" do
-      patch ship_admin_order_path(@order), headers: @auth
+      log_in_as_admin
+
+      patch ship_admin_order_path(@order)
 
       assert_redirected_to admin_order_path(@order)
       assert @order.reload.shipped?
     end
 
     test "cancels an order and returns the stock" do
-      patch cancel_admin_order_path(@order), headers: @auth
+      log_in_as_admin
+
+      patch cancel_admin_order_path(@order)
 
       assert_redirected_to admin_order_path(@order)
       assert @order.reload.cancelled?
@@ -61,10 +59,11 @@ module Admin
     end
 
     test "a shipped order cannot be cancelled" do
+      log_in_as_admin
       @order.ship
 
-      patch cancel_admin_order_path(@order), headers: @auth
-      follow_redirect!(headers: @auth)
+      patch cancel_admin_order_path(@order)
+      follow_redirect!
 
       assert_select ".flash-alert", text: "Only a received order can be cancelled."
       assert @order.reload.shipped?

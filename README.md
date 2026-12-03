@@ -56,7 +56,7 @@ však pre tento repozitár vypnuté.
 - **Sklad** – objednávka zníži stav skladu; ak sa tovar medzičasom vypredal,
   objednávka sa odmietne ako celok a nič sa nezapíše.
 - **Administrácia** – zoznam a detail objednávok, označenie ako odoslaná,
-  zrušenie (vráti tovar na sklad).
+  zrušenie (vráti tovar na sklad), prihlásenie a odhlásenie.
 
 ## Predpoklady a rozhodnutia
 
@@ -104,9 +104,13 @@ však pre tento repozitár vypnuté.
 
 **Administrácia**
 
-- Chránená je cez HTTP Basic prihlásenie, údaje sa berú z premenných prostredia.
-  Predvolené `admin` / `admin` platí len pre lokálny vývoj a testy; mimo nich
-  aplikácia bez nastaveného `ADMIN_PASSWORD` nenaštartuje.
+- Jeden administrátor, prihlásenie formulárom, stav prihlásenia je v session
+  a dá sa odhlásiť. Meno a heslo sa berú z premenných prostredia, používateľské
+  účty v databáze by boli nad rámec zadania. Predvolené `admin` / `admin`
+  platí len pre lokálny vývoj a testy; mimo nich aplikácia bez nastaveného
+  `ADMIN_PASSWORD` prihlásenie neumožní.
+- Prihlasovanie je obmedzené na 10 pokusov za 3 minúty a údaje sa porovnávajú
+  v konštantnom čase.
 - Správa katalógu cez UI nie je súčasťou; kategórie a produkty sa plnia cez
   seeder (`db/seeds.rb`).
 
