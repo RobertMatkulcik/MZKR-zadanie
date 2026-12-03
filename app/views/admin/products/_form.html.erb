@@ -1,0 +1,54 @@
+<%= form_with model: [ :admin, product ], class: "admin-form" do |form| %>
+  <%= render "admin/shared/errors", record: product %>
+
+  <p>
+    <%= form.label :category_id, "Category" %><br>
+    <%= form.collection_select :category_id, Category.order(:name_en), :id, :name_en, { prompt: "Choose a category" }, required: true %>
+  </p>
+  <p>
+    <%= form.label :brand %><br>
+    <%= form.text_field :brand, maxlength: 100 %>
+  </p>
+  <p>
+    <%= form.label :name %><br>
+    <%= form.text_field :name, required: true, maxlength: 150 %>
+  </p>
+  <p>
+    <%= form.label :description_en, "Description (English)" %><br>
+    <%= form.text_area :description_en, rows: 3 %>
+  </p>
+  <p>
+    <%= form.label :description_sk, "Description (Slovak)" %><br>
+    <%= form.text_area :description_sk, rows: 3 %>
+  </p>
+  <p>
+    <%= form.label :price, "Price in EUR" %><br>
+    <%= form.text_field :price, required: true, inputmode: "decimal", placeholder: "279.90" %>
+    <span class="hint">Other currencies are calculated from this price.</span>
+  </p>
+  <p>
+    <%= form.label :stock, "Stock (pcs)" %><br>
+    <%= form.number_field :stock, required: true, min: 0 %>
+  </p>
+
+  <h2>Parameters</h2>
+  <% if product.new_record? %>
+    <p class="hint">Parameters depend on the category. They can be filled in after the product is saved.</p>
+  <% elsif product.category.parameters.empty? %>
+    <p class="hint">The category of this product has no parameters.</p>
+  <% else %>
+    <% values = product.product_parameters.index_by(&:category_parameter_id) %>
+    <% product.category.parameters.each do |parameter| %>
+      <p>
+        <%= label_tag "product_parameter_values_#{parameter.id}", parameter.name_en %><br>
+        <%= text_field_tag "product[parameter_values][#{parameter.id}]", values[parameter.id]&.value,
+                           id: "product_parameter_values_#{parameter.id}", maxlength: 100 %>
+      </p>
+    <% end %>
+  <% end %>
+
+  <p class="actions">
+    <%= form.submit "Save product" %>
+    <%= link_to "Back to products", admin_products_path %>
+  </p>
+<% end %>

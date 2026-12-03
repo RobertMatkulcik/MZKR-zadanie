@@ -21,6 +21,9 @@ Rails.application.routes.draw do
 
     resource :session, only: %i[new create destroy]
 
+    resources :categories, except: :show, param: :slug
+    resources :products, except: :show
+
     resources :orders, only: %i[index show], param: :token do
       member do
         patch :ship

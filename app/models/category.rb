@@ -6,7 +6,13 @@ class Category < ApplicationRecord
   has_many :products, dependent: :restrict_with_error
   has_many :parameters, -> { ordered }, class_name: "CategoryParameter", dependent: :destroy, inverse_of: :category
 
-  validates :name_en, presence: true
+  # Parameters are edited together with the category. A row without a name
+  # is ignored when new and has to be removed explicitly when it exists.
+  accepts_nested_attributes_for :parameters, allow_destroy: true,
+                                reject_if: ->(attributes) { attributes[:id].blank? && attributes[:name_en].blank? }
+
+  validates :name_en, presence: true, length: { maximum: 100 }
+  validates :name_sk, length: { maximum: 100 }
   validates :slug, presence: true, uniqueness: true, format: { with: /\A[a-z0-9]+(-[a-z0-9]+)*\z/ }
 
   before_validation :generate_slug

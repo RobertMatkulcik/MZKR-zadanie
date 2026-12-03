@@ -55,7 +55,9 @@
     <% if current_admin %>
       <div class="admin-bar">
         <span>Administration: <%= current_admin.name %></span>
-        <%= link_to "Orders", admin_root_path %>
+        <%= link_to "Orders", admin_orders_path %>
+        <%= link_to "Products", admin_products_path %>
+        <%= link_to "Categories", admin_categories_path %>
         <%= button_to "Log out", admin_session_path, method: :delete, class: "link" %>
       </div>
     <% end %>

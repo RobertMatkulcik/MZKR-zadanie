@@ -1,0 +1,52 @@
+<%= form_with model: [ :admin, category ], class: "admin-form" do |form| %>
+  <%= render "admin/shared/errors", record: category %>
+
+  <p>
+    <%= form.label :name_en, "Name (English)" %><br>
+    <%= form.text_field :name_en, required: true, maxlength: 100 %>
+  </p>
+  <p>
+    <%= form.label :name_sk, "Name (Slovak)" %><br>
+    <%= form.text_field :name_sk, maxlength: 100 %>
+  </p>
+  <p>
+    <%= form.label :slug, "Slug (used in the URL)" %><br>
+    <%= form.text_field :slug, placeholder: "generated from the English name when empty" %>
+  </p>
+
+  <h2>Parameters</h2>
+  <p class="hint">
+    Properties every product of this category can have, e.g. "Number of frets".
+    Fill in an empty row to add a parameter. Removing a parameter also removes its values from products.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name (English)</th>
+        <th>Name (Slovak)</th>
+        <th>Position</th>
+        <th>Remove</th>
+      </tr>
+    </thead>
+    <tbody>
+      <%= form.fields_for :parameters do |fields| %>
+        <tr>
+          <td><%= fields.text_field :name_en, maxlength: 100, "aria-label": "Parameter name (English)" %></td>
+          <td><%= fields.text_field :name_sk, maxlength: 100, "aria-label": "Parameter name (Slovak)" %></td>
+          <td><%= fields.number_field :position, min: 0, "aria-label": "Position" %></td>
+          <td>
+            <% if fields.object.persisted? %>
+              <%= fields.check_box :_destroy, "aria-label": "Remove parameter" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <p class="actions">
+    <%= form.submit "Save category" %>
+    <%= link_to "Back to categories", admin_categories_path %>
+  </p>
+<% end %>

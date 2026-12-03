@@ -1,0 +1,31 @@
+<div class="toolbar">
+  <h1>Categories</h1>
+  <%= link_to "New category", new_admin_category_path, class: "button" %>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Name (EN)</th>
+      <th>Name (SK)</th>
+      <th>Slug</th>
+      <th>Parameters</th>
+      <th>Products</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @categories.each do |category| %>
+      <tr>
+        <td><%= category.name_en %></td>
+        <td><%= category.name_sk %></td>
+        <td><%= category.slug %></td>
+        <td><%= category.parameters.map(&:name_en).to_sentence %></td>
+        <td><%= @product_counts.fetch(category.id, 0) %></td>
+        <td><%= link_to "Edit", edit_admin_category_path(category) %></td>
+        <td><%= button_to "Delete", admin_category_path(category), method: :delete, class: "danger" %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
