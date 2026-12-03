@@ -59,6 +59,12 @@ class Cart
     items.sum(&:total_cents)
   end
 
+  # Total in the given currency. Unit prices are converted first and then
+  # multiplied, the same way an order does it, so both always agree.
+  def total_cents_in(currency)
+    items.sum { |item| currency.convert(item.product.price_cents) * item.quantity }
+  end
+
   def count
     @store.values.sum
   end

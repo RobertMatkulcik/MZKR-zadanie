@@ -1,7 +1,7 @@
 <h1><%= @category.name %></h1>
 
 <% if @products.empty? %>
-  <p>There are no products in this category yet.</p>
+  <p><%= t("catalogue.empty_category") %></p>
 <% else %>
   <%= render "products/table", products: @products %>
 <% end %>

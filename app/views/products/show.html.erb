@@ -1,11 +1,26 @@
 <p class="breadcrumbs">
-  <%= link_to "Products", products_path %> /
+  <%= link_to t("catalogue.products"), products_path %> /
   <%= link_to @product.category.name, @product.category %>
 </p>
 
 <h1><%= @product.full_name %></h1>
 
 <p><%= @product.description %></p>
+<% parameters = @product.parameter_list %>
+<% if parameters.any? %>
+  <table class="parameters">
+    <caption><%= t("catalogue.parameters") %></caption>
+    <tbody>
+      <% parameters.each do |parameter, value| %>
+        <tr>
+          <th scope="row"><%= parameter.name %></th>
+          <td><%= value %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
 <p class="price"><%= price(@product.price_cents) %></p>
 <p><%= render "products/availability", product: @product %></p>
 

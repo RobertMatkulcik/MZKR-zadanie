@@ -3,7 +3,7 @@ class OrdersController < ApplicationController
   before_action :require_items_in_cart, only: %i[new create]
   # Slows down scripts that would place orders in bulk to drain the stock.
   rate_limit to: 10, within: 10.minutes, only: :create,
-             with: -> { redirect_to cart_path, alert: "Too many orders. Please try again later." }
+             with: -> { redirect_to cart_path, alert: t("flash.too_many_orders") }
 
   # Order history of the logged-in customer.
   def index
@@ -16,11 +16,11 @@ class OrdersController < ApplicationController
   end
 
   def create
-    @order = Order.place(cart: current_cart, attributes: order_params, customer: current_customer)
+    @order = Order.place(cart: current_cart, attributes: order_params, customer: current_customer, currency: current_currency)
 
     if @order.persisted?
       current_cart.clear
-      redirect_to @order, notice: "Thank you, your order has been received."
+      redirect_to @order, notice: t("flash.order_received")
     else
       render :new, status: :unprocessable_content
     end
@@ -42,6 +42,6 @@ class OrdersController < ApplicationController
     end
 
     def require_items_in_cart
-      redirect_to cart_path, alert: "Your cart is empty." if current_cart.items.empty?
+      redirect_to cart_path, alert: t("cart.empty") if current_cart.items.empty?
     end
 end

@@ -1,7 +1,7 @@
 # Customer login and logout.
 class SessionsController < ApplicationController
   rate_limit to: 10, within: 3.minutes, only: :create,
-             with: -> { redirect_to new_session_path, alert: "Too many attempts. Try again later." }
+             with: -> { redirect_to new_session_path, alert: t("flash.too_many_attempts") }
 
   def new
     redirect_to root_path if current_customer
@@ -14,9 +14,9 @@ class SessionsController < ApplicationController
 
     if customer
       log_in(:customer, customer)
-      redirect_to root_path, notice: "You are logged in."
+      redirect_to root_path, notice: t("flash.logged_in")
     else
-      flash.now[:alert] = "Invalid e-mail or password."
+      flash.now[:alert] = t("flash.invalid_credentials")
       render :new, status: :unprocessable_content
     end
   end
@@ -24,6 +24,6 @@ class SessionsController < ApplicationController
   def destroy
     log_out(:customer)
 
-    redirect_to root_path, notice: "You have been logged out."
+    redirect_to root_path, notice: t("flash.logged_out")
   end
 end

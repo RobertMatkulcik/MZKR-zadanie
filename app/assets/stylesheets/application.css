@@ -93,6 +93,27 @@ h2 {
   text-decoration: underline;
 }
 
+.preferences {
+  display: flex;
+  gap: 1rem;
+}
+
+.switcher {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.site-header .switcher button.link {
+  color: #9fb3c8;
+  font-size: 0.85rem;
+}
+
+.site-header .switcher button.link.active {
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .admin-bar {
   display: flex;
   flex-wrap: wrap;
@@ -252,6 +273,26 @@ td form {
 .price {
   font-size: 1.5rem;
   font-weight: 700;
+}
+
+.parameters {
+  width: auto;
+  margin: 1rem 0;
+}
+
+.parameters caption {
+  padding-bottom: 0.25rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.parameters th {
+  padding-left: 0;
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .breadcrumbs {

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="<%= I18n.locale %>">
   <head>
-    <title><%= content_for(:title) || "Music Store" %></title>
+    <title><%= content_for(:title) || t("nav.brand") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Eshop">
@@ -21,20 +21,35 @@
 
   <body>
     <header class="site-header">
-      <%= link_to "Music Store", root_path, class: "brand" %>
+      <%= link_to t("nav.brand"), root_path, class: "brand" %>
 
       <nav>
-        <%= link_to "All products", root_path %>
-        <%= link_to "Cart (#{current_cart.count})", cart_path, class: "cart-link" %>
+        <%= link_to t("nav.all_products"), root_path %>
+        <%= link_to t("nav.cart", count: current_cart.count), cart_path, class: "cart-link" %>
         <% if current_customer %>
-          <%= link_to "My orders", orders_path %>
+          <%= link_to t("nav.my_orders"), orders_path %>
           <span class="user-name"><%= current_customer.name %></span>
-          <%= button_to "Log out", session_path, method: :delete, class: "link" %>
+          <%= button_to t("nav.log_out"), session_path, method: :delete, class: "link" %>
         <% else %>
-          <%= link_to "Log in", new_session_path %>
-          <%= link_to "Register", new_registration_path %>
+          <%= link_to t("nav.log_in"), new_session_path %>
+          <%= link_to t("nav.register"), new_registration_path %>
         <% end %>
       </nav>
+
+      <div class="preferences">
+        <span class="switcher" aria-label="<%= t("nav.language") %>">
+          <% I18n.available_locales.each do |locale| %>
+            <%= button_to locale.to_s.upcase, preferences_path, method: :patch, params: { locale: locale },
+                          class: [ "link", ("active" if locale == I18n.locale) ] %>
+          <% end %>
+        </span>
+        <span class="switcher" aria-label="<%= t("nav.currency") %>">
+          <% Currency.all.each do |currency| %>
+            <%= button_to currency.code, preferences_path, method: :patch, params: { currency: currency.code },
+                          class: [ "link", ("active" if currency == current_currency) ] %>
+          <% end %>
+        </span>
+      </div>
     </header>
 
     <% if current_admin %>

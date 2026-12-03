@@ -1,31 +1,97 @@
-# Files in the config/locales directory are used for internationalization and
-# are automatically loaded by Rails. If you want to use locales other than
-# English, add the necessary files in this directory.
-#
-# To use the locales, use `I18n.t`:
-#
-#     I18n.t "hello"
-#
-# In views, this is aliased to just `t`:
-#
-#     <%= t("hello") %>
-#
-# To use a different locale, set it with `I18n.locale`:
-#
-#     I18n.locale = :es
-#
-# This would use the information in config/locales/es.yml.
-#
-# To learn more about the API, please read the Rails Internationalization guide
-# at https://guides.rubyonrails.org/i18n.html.
-#
-# Be aware that YAML interprets the following case-insensitive strings as
-# booleans: `true`, `false`, `on`, `off`, `yes`, `no`. Therefore, these strings
-# must be quoted to be interpreted as strings. For example:
-#
-#     en:
-#       "yes": yup
-#       enabled: "ON"
-
 en:
-  hello: "Hello world"
+  nav:
+    brand: Music Store
+    all_products: All products
+    cart: "Cart (%{count})"
+    my_orders: My orders
+    log_in: Log in
+    register: Register
+    log_out: Log out
+    language: Language
+    currency: Currency
+  catalogue:
+    product: Product
+    category: Category
+    price: Price
+    availability: Availability
+    in_stock: "In stock (%{count} pcs)"
+    sold_out: Sold out
+    add_to_cart: Add to cart
+    quantity: Quantity
+    products: Products
+    parameters: Parameters
+    empty_category: There are no products in this category yet.
+  cart:
+    title: Your cart
+    empty: Your cart is empty.
+    browse: Browse products
+    unit_price: Unit price
+    total: Total
+    update: Update
+    remove: Remove
+    continue: Continue shopping
+    checkout: Proceed to checkout
+  checkout:
+    title: Checkout
+    summary: Order summary
+    delivery: Delivery details
+    errors: "The order could not be placed:"
+    full_name: Full name
+    email: Email
+    phone: Phone (optional)
+    street: Street and number
+    city: City
+    postal_code: Postal code
+    note: Note (optional)
+    payment: "Payment: cash on delivery."
+    submit: Place order
+    back: Back to cart
+  orders:
+    title: "Order %{number}"
+    mine: My orders
+    none: You have not placed any orders yet.
+    number: Number
+    placed_on: Placed on
+    status: Status
+    note: Note
+    statuses:
+      received: Received
+      shipped: Shipped
+      cancelled: Cancelled
+  auth:
+    log_in: Log in
+    register: Register
+    email: E-mail
+    password: Password
+    new_password: Password (at least 8 characters)
+    password_confirmation: Password again
+    full_name: Full name
+    no_account: No account yet?
+    have_account: Already registered?
+    create_account: Create account
+    errors: "The account could not be created:"
+  flash:
+    cart_added: "%{name} was added to your cart."
+    cart_limited: "Only %{count} pcs of %{name} are available."
+    cart_updated: Your cart was updated.
+    cart_removed: "%{name} was removed from your cart."
+    order_received: Thank you, your order has been received.
+    too_many_orders: Too many orders. Please try again later.
+    too_many_attempts: Too many attempts. Try again later.
+    login_required: Please log in to continue.
+    logged_in: You are logged in.
+    logged_out: You have been logged out.
+    invalid_credentials: Invalid e-mail or password.
+    registered: "Welcome, %{name}! Your account was created."
+  activerecord:
+    errors:
+      models:
+        order:
+          attributes:
+            base:
+              insufficient_stock: "Only %{count} pcs of %{name} are available."
+              sold_out: "%{name} is sold out."
+            postal_code:
+              invalid_postal_code: must have 5 digits, e.g. 811 01
+            phone:
+              invalid_phone: must be a valid phone number, e.g. +421 900 123 456

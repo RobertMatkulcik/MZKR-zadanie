@@ -1,16 +1,16 @@
-<h1>Log in</h1>
+<h1><%= t("auth.log_in") %></h1>
 
 <%= form_with url: session_path, class: "checkout-form" do |form| %>
   <p>
-    <%= form.label :email, "E-mail" %><br>
+    <%= form.label :email, t("auth.email") %><br>
     <%= form.email_field :email, value: params[:email], required: true, autofocus: true, autocomplete: "username" %>
   </p>
   <p>
-    <%= form.label :password %><br>
+    <%= form.label :password, t("auth.password") %><br>
     <%= form.password_field :password, required: true, autocomplete: "current-password" %>
   </p>
 
-  <%= form.submit "Log in" %>
+  <%= form.submit t("nav.log_in") %>
 <% end %>
 
-<p>No account yet? <%= link_to "Register", new_registration_path %></p>
+<p><%= t("auth.no_account") %> <%= link_to t("nav.register"), new_registration_path %></p>

@@ -1,5 +1,5 @@
-<h1>Order <%= @order.number %></h1>
+<h1><%= t("orders.title", number: @order.number) %></h1>
 
 <%= render "orders/details", order: @order %>
 
-<p><%= link_to "Continue shopping", products_path %></p>
+<p><%= link_to t("cart.continue"), products_path %></p>

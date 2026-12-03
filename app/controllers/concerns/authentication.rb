@@ -30,11 +30,11 @@ module Authentication
     end
 
     def require_customer
-      redirect_to new_session_path, alert: "Please log in to continue." unless current_customer
+      redirect_to new_session_path, alert: t("flash.login_required") unless current_customer
     end
 
     def require_admin
-      redirect_to new_admin_session_path, alert: "Please log in to continue." unless current_admin
+      redirect_to new_admin_session_path, alert: t("flash.login_required") unless current_admin
     end
 
     def log_in(scope, account)

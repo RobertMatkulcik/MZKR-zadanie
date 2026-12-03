@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_114500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_121500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -24,11 +24,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_114500) do
   end
 
   create_table "categories", force: :cascade do |t|
-    t.string "name", null: false
+    t.string "name_en", null: false
     t.string "slug", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "name_sk"
     t.index ["slug"], name: "index_categories_on_slug", unique: true
+  end
+
+  create_table "category_parameters", force: :cascade do |t|
+    t.bigint "category_id", null: false
+    t.string "name_en", null: false
+    t.string "name_sk"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_category_parameters_on_category_id"
   end
 
   create_table "customers", force: :cascade do |t|
@@ -67,26 +78,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_114500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "customer_id"
+    t.string "currency", default: "EUR", null: false
+    t.decimal "exchange_rate", precision: 12, scale: 6, default: "1.0", null: false
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["token"], name: "index_orders_on_token", unique: true
   end
 
+  create_table "product_parameters", force: :cascade do |t|
+    t.bigint "product_id", null: false
+    t.bigint "category_parameter_id", null: false
+    t.string "value", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_parameter_id"], name: "index_product_parameters_on_category_parameter_id"
+    t.index ["product_id", "category_parameter_id"], name: "idx_on_product_id_category_parameter_id_ba48bd5548", unique: true
+    t.index ["product_id"], name: "index_product_parameters_on_product_id"
+  end
+
   create_table "products", force: :cascade do |t|
     t.string "name", null: false
-    t.text "description"
+    t.text "description_en"
     t.integer "price_cents", null: false
     t.integer "stock", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "category_id", null: false
     t.string "brand"
+    t.text "description_sk"
     t.index ["category_id"], name: "index_products_on_category_id"
     t.check_constraint "price_cents >= 0", name: "products_price_cents_non_negative"
     t.check_constraint "stock >= 0", name: "products_stock_non_negative"
   end
 
+  add_foreign_key "category_parameters", "categories"
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products"
   add_foreign_key "orders", "customers"
+  add_foreign_key "product_parameters", "category_parameters"
+  add_foreign_key "product_parameters", "products"
   add_foreign_key "products", "categories"
 end

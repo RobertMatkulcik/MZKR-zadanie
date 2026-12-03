@@ -14,6 +14,7 @@ Rails.application.routes.draw do
 
   resource :session, only: %i[new create destroy]
   resource :registration, only: %i[new create]
+  resource :preferences, only: :update
 
   namespace :admin do
     root "orders#index"

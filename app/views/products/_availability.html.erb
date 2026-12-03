@@ -1,5 +1,5 @@
 <% if product.in_stock? %>
-  <span class="stock stock-in">In stock (<%= product.stock %> pcs)</span>
+  <span class="stock stock-in"><%= t("catalogue.in_stock", count: product.stock) %></span>
 <% else %>
-  <span class="stock stock-out">Sold out</span>
+  <span class="stock stock-out"><%= t("catalogue.sold_out") %></span>
 <% end %>

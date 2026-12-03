@@ -7,9 +7,9 @@ class CartItemsController < ApplicationController
     after = current_cart.add(@product, requested)
 
     if after == before + requested
-      redirect_to cart_path, notice: "#{@product.full_name} was added to your cart."
+      redirect_to cart_path, notice: t("flash.cart_added", name: @product.full_name)
     else
-      redirect_to cart_path, alert: "Only #{@product.stock} pcs of #{@product.full_name} are available."
+      redirect_to cart_path, alert: t("flash.cart_limited", count: @product.stock, name: @product.full_name)
     end
   end
 
@@ -18,16 +18,16 @@ class CartItemsController < ApplicationController
     quantity = current_cart.set(@product, requested)
 
     if quantity < requested
-      redirect_to cart_path, alert: "Only #{@product.stock} pcs of #{@product.full_name} are available."
+      redirect_to cart_path, alert: t("flash.cart_limited", count: @product.stock, name: @product.full_name)
     else
-      redirect_to cart_path, notice: "Your cart was updated."
+      redirect_to cart_path, notice: t("flash.cart_updated")
     end
   end
 
   def destroy
     current_cart.remove(@product)
 
-    redirect_to cart_path, notice: "#{@product.full_name} was removed from your cart."
+    redirect_to cart_path, notice: t("flash.cart_removed", name: @product.full_name)
   end
 
   private

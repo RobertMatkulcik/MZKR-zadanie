@@ -1,16 +1,16 @@
-<h1>My orders</h1>
+<h1><%= t("orders.mine") %></h1>
 
 <% if @orders.empty? %>
-  <p>You have not placed any orders yet.</p>
-  <p><%= link_to "Browse products", products_path %></p>
+  <p><%= t("orders.none") %></p>
+  <p><%= link_to t("cart.browse"), products_path %></p>
 <% else %>
   <table>
     <thead>
       <tr>
-        <th>Number</th>
-        <th>Placed on</th>
-        <th>Total</th>
-        <th>Status</th>
+        <th><%= t("orders.number") %></th>
+        <th><%= t("orders.placed_on") %></th>
+        <th><%= t("cart.total") %></th>
+        <th><%= t("orders.status") %></th>
       </tr>
     </thead>
     <tbody>
@@ -18,8 +18,8 @@
         <tr>
           <td><%= link_to order.number, order %></td>
           <td><%= l order.created_at, format: :short %></td>
-          <td><%= price(order.total_cents) %></td>
-          <td><%= order.status.humanize %></td>
+          <td><%= order_price(order, order.total_cents) %></td>
+          <td><%= t("orders.statuses.#{order.status}") %></td>
         </tr>
       <% end %>
     </tbody>

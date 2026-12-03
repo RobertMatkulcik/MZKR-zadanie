@@ -1,0 +1,9 @@
+# Currencies offered in the storefront. Catalogue prices are kept in EUR;
+# "rate" says how many units of the currency one euro is worth.
+shared:
+  EUR:
+    unit: "€"
+    rate: 1
+  CZK:
+    unit: "Kč"
+    rate: 25.2

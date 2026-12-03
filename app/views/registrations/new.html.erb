@@ -1,9 +1,9 @@
-<h1>Register</h1>
+<h1><%= t("auth.register") %></h1>
 
 <%= form_with model: @customer, url: registration_path, class: "checkout-form" do |form| %>
   <% if @customer.errors.any? %>
     <div id="error_explanation">
-      <p>The account could not be created:</p>
+      <p><%= t("auth.errors") %></p>
       <ul>
         <% @customer.errors.full_messages.each do |message| %>
           <li><%= message %></li>
@@ -13,23 +13,23 @@
   <% end %>
 
   <p>
-    <%= form.label :name, "Full name" %><br>
+    <%= form.label :name, t("auth.full_name") %><br>
     <%= form.text_field :name, required: true, maxlength: 100, autocomplete: "name" %>
   </p>
   <p>
-    <%= form.label :email, "E-mail" %><br>
+    <%= form.label :email, t("auth.email") %><br>
     <%= form.email_field :email, required: true, autocomplete: "username" %>
   </p>
   <p>
-    <%= form.label :password, "Password (at least 8 characters)" %><br>
+    <%= form.label :password, t("auth.new_password") %><br>
     <%= form.password_field :password, required: true, minlength: 8, autocomplete: "new-password" %>
   </p>
   <p>
-    <%= form.label :password_confirmation, "Password again" %><br>
+    <%= form.label :password_confirmation, t("auth.password_confirmation") %><br>
     <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
   </p>
 
-  <%= form.submit "Create account" %>
+  <%= form.submit t("auth.create_account") %>
 <% end %>
 
-<p>Already registered? <%= link_to "Log in", new_session_path %></p>
+<p><%= t("auth.have_account") %> <%= link_to t("nav.log_in"), new_session_path %></p>

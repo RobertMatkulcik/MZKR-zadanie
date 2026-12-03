@@ -1,11 +1,13 @@
 guitars:
-  name: Electric Guitars
+  name_en: Electric Guitars
+  name_sk: Elektrické gitary
   slug: electric-guitars
 
 accessories:
-  name: Accessories
+  name_en: Accessories
+  name_sk: Príslušenstvo
   slug: accessories
 
 empty:
-  name: Wind Instruments
+  name_en: Wind Instruments
   slug: wind-instruments

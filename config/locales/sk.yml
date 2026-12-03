@@ -1,0 +1,112 @@
+sk:
+  nav:
+    brand: Music Store
+    all_products: Všetky produkty
+    cart: "Košík (%{count})"
+    my_orders: Moje objednávky
+    log_in: Prihlásiť sa
+    register: Registrácia
+    log_out: Odhlásiť sa
+    language: Jazyk
+    currency: Mena
+  catalogue:
+    product: Produkt
+    category: Kategória
+    price: Cena
+    availability: Dostupnosť
+    in_stock: "Skladom (%{count} ks)"
+    sold_out: Vypredané
+    add_to_cart: Do košíka
+    quantity: Množstvo
+    products: Produkty
+    parameters: Parametre
+    empty_category: V tejto kategórii zatiaľ nie sú žiadne produkty.
+  cart:
+    title: Váš košík
+    empty: Váš košík je prázdny.
+    browse: Prezrieť produkty
+    unit_price: Cena za kus
+    total: Spolu
+    update: Upraviť
+    remove: Odobrať
+    continue: Pokračovať v nákupe
+    checkout: Pokračovať k objednávke
+  checkout:
+    title: Objednávka
+    summary: Zhrnutie objednávky
+    delivery: Doručovacie údaje
+    errors: "Objednávku sa nepodarilo odoslať:"
+    full_name: Meno a priezvisko
+    email: E-mail
+    phone: Telefón (nepovinné)
+    street: Ulica a číslo
+    city: Mesto
+    postal_code: PSČ
+    note: Poznámka (nepovinné)
+    payment: "Platba: dobierka."
+    submit: Odoslať objednávku
+    back: Späť do košíka
+  orders:
+    title: "Objednávka %{number}"
+    mine: Moje objednávky
+    none: Zatiaľ ste nevytvorili žiadnu objednávku.
+    number: Číslo
+    placed_on: Vytvorená
+    status: Stav
+    note: Poznámka
+    statuses:
+      received: Prijatá
+      shipped: Odoslaná
+      cancelled: Zrušená
+  auth:
+    log_in: Prihlásenie
+    register: Registrácia
+    email: E-mail
+    password: Heslo
+    new_password: Heslo (aspoň 8 znakov)
+    password_confirmation: Heslo znova
+    full_name: Meno a priezvisko
+    no_account: Ešte nemáte účet?
+    have_account: Už máte účet?
+    create_account: Vytvoriť účet
+    errors: "Účet sa nepodarilo vytvoriť:"
+  flash:
+    cart_added: "%{name} bol pridaný do košíka."
+    cart_limited: "Z produktu %{name} je dostupných len %{count} ks."
+    cart_updated: Košík bol upravený.
+    cart_removed: "%{name} bol odobraný z košíka."
+    order_received: Ďakujeme, vaša objednávka bola prijatá.
+    too_many_orders: Príliš veľa objednávok. Skúste to neskôr.
+    too_many_attempts: Príliš veľa pokusov. Skúste to neskôr.
+    login_required: Pre pokračovanie sa prihláste.
+    logged_in: Ste prihlásený.
+    logged_out: Boli ste odhlásený.
+    invalid_credentials: Nesprávny e-mail alebo heslo.
+    registered: "Vitajte, %{name}! Váš účet bol vytvorený."
+  activerecord:
+    attributes:
+      order:
+        customer_name: Meno a priezvisko
+        email: E-mail
+        phone: Telefón
+        street: Ulica
+        city: Mesto
+        postal_code: PSČ
+        note: Poznámka
+        order_items: Položky objednávky
+      customer:
+        name: Meno
+        email: E-mail
+        password: Heslo
+        password_confirmation: Potvrdenie hesla
+    errors:
+      models:
+        order:
+          attributes:
+            base:
+              insufficient_stock: "Z produktu %{name} je dostupných len %{count} ks."
+              sold_out: "%{name} je vypredaný."
+            postal_code:
+              invalid_postal_code: musí mať 5 číslic, napr. 811 01
+            phone:
+              invalid_phone: musí byť platné telefónne číslo, napr. +421 900 123 456

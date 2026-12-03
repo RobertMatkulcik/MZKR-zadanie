@@ -19,7 +19,7 @@
           <td><%= link_to order.number, admin_order_path(order) %></td>
           <td><%= l order.created_at, format: :short %></td>
           <td><%= order.customer_name %></td>
-          <td><%= price(order.total_cents) %></td>
+          <td><%= order_price(order, order.total_cents) %></td>
           <td><%= order.status.humanize %></td>
         </tr>
       <% end %>

@@ -24,21 +24,24 @@ class Order < ApplicationRecord
   validates :email, presence: true, length: { maximum: 254 },
                     format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
   validates :postal_code, presence: true,
-                          format: { with: POSTAL_CODE_FORMAT, message: "must have 5 digits, e.g. 811 01", allow_blank: true }
-  validates :phone, format: { with: PHONE_FORMAT, message: "must be a valid phone number, e.g. +421 900 123 456" },
+                          format: { with: POSTAL_CODE_FORMAT, message: :invalid_postal_code, allow_blank: true }
+  validates :phone, format: { with: PHONE_FORMAT, message: :invalid_phone },
                     allow_nil: true
   validates :note, length: { maximum: 1000 }
   validates :total_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
-  validates :order_items, presence: { message: "can't be empty" }
+  validates :order_items, presence: { message: :empty }
+  validates :currency, inclusion: { in: ->(_) { Currency.all.map(&:code) } }
   validate :items_must_be_in_stock, on: :create
 
   # Turns the cart into an order. Everything happens in a single transaction:
   # product rows are locked (SELECT ... FOR UPDATE), stock is verified against
   # fresh data, the order is saved and the stock is decreased. If anything
   # fails, nothing is written and the returned order carries the errors.
-  def self.place(cart:, attributes:, customer: nil)
+  def self.place(cart:, attributes:, customer: nil, currency: Currency.base)
     order = new(attributes)
     order.customer = customer
+    order.currency = currency.code
+    order.exchange_rate = currency.rate
     items = cart.items
 
     transaction do
@@ -53,7 +56,7 @@ class Order < ApplicationRecord
         order.order_items.build(
           product: product,
           product_name: product.full_name,
-          unit_price_cents: product.price_cents,
+          unit_price_cents: currency.convert(product.price_cents),
           quantity: item.quantity
         )
       end
@@ -93,6 +96,10 @@ class Order < ApplicationRecord
     end
   end
 
+  def currency_object
+    Currency.find(currency) || Currency.base
+  end
+
   def to_param
     token
   end
@@ -108,9 +115,9 @@ class Order < ApplicationRecord
         next if item.product.nil? || item.quantity.to_i <= item.product.stock
 
         if item.product.in_stock?
-          errors.add(:base, "Only #{item.product.stock} pcs of #{item.product_name} are available.")
+          errors.add(:base, :insufficient_stock, count: item.product.stock, name: item.product_name)
         else
-          errors.add(:base, "#{item.product_name} is sold out.")
+          errors.add(:base, :sold_out, name: item.product_name)
         end
       end
     end

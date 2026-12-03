@@ -2,7 +2,8 @@ guitar:
   category: guitars
   brand: Yamaha
   name: Pacifica 112V
-  description: Versatile electric guitar.
+  description_en: Versatile electric guitar.
+  description_sk: Všestranná elektrická gitara.
   price_cents: 27900
   stock: 10
 
@@ -10,7 +11,7 @@ strings:
   category: accessories
   brand: Ernie Ball
   name: Regular Slinky
-  description: Set of strings for electric guitar.
+  description_en: Set of strings for electric guitar.
   price_cents: 650
   stock: 2
 
@@ -18,6 +19,6 @@ amp:
   category: guitars
   brand: Boss
   name: Katana 50
-  description: Guitar combo amplifier.
+  description_en: Guitar combo amplifier.
   price_cents: 24900
   stock: 0
