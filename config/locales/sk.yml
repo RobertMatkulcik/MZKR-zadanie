@@ -67,6 +67,25 @@ sk:
       received: Prijatá
       shipped: Odoslaná
       cancelled: Zrušená
+  invoices:
+    documents: Doklady
+    titles:
+      invoice: Faktúra
+      credit_note: Dobropis
+    corrects: "Dobropis k faktúre %{number}."
+    supplier: Dodávateľ
+    customer: Odberateľ
+    details: Údaje
+    company_id: IČO
+    tax_id: DIČ
+    not_vat_payer: Dodávateľ nie je platiteľ DPH.
+    order: Objednávka
+    issued_on: Dátum vystavenia
+    due_on: Dátum splatnosti
+    payment: "Platba: dobierka."
+    total: Spolu
+    print_hint: Na tlač alebo uloženie do PDF použite tlač v prehliadači.
+    back: Späť na objednávku
   auth:
     log_in: Prihlásenie
     register: Registrácia

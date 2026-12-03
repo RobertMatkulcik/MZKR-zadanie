@@ -1,0 +1,12 @@
+# Details of the company running the shop, printed on invoices as the supplier.
+shared:
+  name: Music Store s.r.o.
+  street: Hudobná 12
+  postal_code: 811 01
+  city: Bratislava
+  country: Slovakia
+  company_id: "12345678"
+  tax_id: "2012345678"
+  iban: SK00 0000 0000 0000 0000 0000
+  # Days between the issue date and the due date of an invoice.
+  payment_days: 14

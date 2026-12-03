@@ -1,0 +1,84 @@
+<% supplier = @invoice.supplier.symbolize_keys %>
+<% amount = ->(cents) { @invoice.currency_object.format(cents * @invoice.sign) } %>
+
+<div class="invoice">
+  <div class="toolbar">
+    <h1><%= t("invoices.titles.#{@invoice.kind}") %> <%= @invoice.number %></h1>
+    <span class="hint no-print"><%= t("invoices.print_hint") %></span>
+  </div>
+
+  <% if @invoice.credit_note? %>
+    <p><%= t("invoices.corrects", number: @invoice.corrected_invoice.number) %></p>
+  <% end %>
+
+  <div class="invoice-parties">
+    <div>
+      <h2><%= t("invoices.supplier") %></h2>
+      <p>
+        <strong><%= supplier[:name] %></strong><br>
+        <%= supplier[:street] %><br>
+        <%= supplier[:postal_code] %> <%= supplier[:city] %><br>
+        <%= supplier[:country] %><br>
+        <%= t("invoices.company_id") %>: <%= supplier[:company_id] %><br>
+        <%= t("invoices.tax_id") %>: <%= supplier[:tax_id] %><br>
+        IBAN: <%= supplier[:iban] %>
+      </p>
+      <p><%= t("invoices.not_vat_payer") %></p>
+    </div>
+    <div>
+      <h2><%= t("invoices.customer") %></h2>
+      <p>
+        <strong><%= @order.customer_name %></strong><br>
+        <%= @order.street %><br>
+        <%= @order.postal_code %> <%= @order.city %><br>
+        <%= @order.email %>
+      </p>
+    </div>
+    <div>
+      <h2><%= t("invoices.details") %></h2>
+      <p>
+        <%= t("invoices.order") %>: <%= @order.number %><br>
+        <%= t("invoices.issued_on") %>: <%= l @invoice.issued_on %><br>
+        <% if @invoice.due_on %>
+          <%= t("invoices.due_on") %>: <%= l @invoice.due_on %><br>
+        <% end %>
+        <%= t("invoices.payment") %>
+      </p>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th><%= t("catalogue.product") %></th>
+        <th><%= t("cart.unit_price") %></th>
+        <th><%= t("catalogue.quantity") %></th>
+        <th><%= t("cart.total") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @order.order_items.each do |item| %>
+        <tr>
+          <td><%= item.product_name %></td>
+          <td><%= amount.call(item.unit_price_cents) %></td>
+          <td><%= item.quantity %></td>
+          <td><%= amount.call(item.total_cents) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+    <tfoot>
+      <% if @order.discount_cents.positive? %>
+        <tr>
+          <td colspan="3"><%= t("orders.coupon", code: @order.coupon_code) %></td>
+          <td><%= amount.call(-@order.discount_cents) %></td>
+        </tr>
+      <% end %>
+      <tr>
+        <th colspan="3"><%= t("invoices.total") %></th>
+        <th class="invoice-total"><%= @invoice.currency_object.format(@invoice.total_cents) %></th>
+      </tr>
+    </tfoot>
+  </table>
+
+  <p class="no-print"><%= link_to t("invoices.back"), order_path(@order) %></p>
+</div>

@@ -4,6 +4,8 @@ class Order < ApplicationRecord
   # Present only for orders placed by a logged-in customer.
   belongs_to :customer, optional: true
   has_many :order_items, dependent: :destroy
+  # Accounting documents are kept; an order that has them cannot be deleted.
+  has_many :invoices, -> { order(:id) }, dependent: :restrict_with_error, inverse_of: :order
 
   enum :status, { received: 0, shipped: 1, cancelled: 2 }
 
@@ -81,6 +83,8 @@ class Order < ApplicationRecord
       order.order_items.each do |item|
         item.product.update!(stock: item.product.stock - item.quantity)
       end
+
+      Invoice.issue_for(order)
     end
 
     order
@@ -105,8 +109,16 @@ class Order < ApplicationRecord
         product.update!(stock: product.stock + item.quantity)
       end
 
+      # The invoice is not deleted; a credit note reverses it.
+      Invoice.issue_credit_note_for(self)
+
       cancelled!
     end
+  end
+
+  # The invoice issued when the order was placed.
+  def invoice
+    invoices.find(&:invoice?)
   end
 
   # Sum of the items before the coupon discount.

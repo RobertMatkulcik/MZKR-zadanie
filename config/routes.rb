@@ -11,7 +11,9 @@ Rails.application.routes.draw do
   resource :coupon, only: %i[create destroy]
   resources :cart_items, only: %i[create update destroy], param: :product_id
 
-  resources :orders, only: %i[index new create show], param: :token
+  resources :orders, only: %i[index new create show], param: :token do
+    resources :invoices, only: :show, param: :number
+  end
 
   resource :session, only: %i[new create destroy]
   resource :registration, only: %i[new create]

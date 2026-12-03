@@ -67,6 +67,25 @@ en:
       received: Received
       shipped: Shipped
       cancelled: Cancelled
+  invoices:
+    documents: Documents
+    titles:
+      invoice: Invoice
+      credit_note: Credit note
+    corrects: "Credit note to invoice %{number}."
+    supplier: Supplier
+    customer: Customer
+    details: Details
+    company_id: Company ID
+    tax_id: Tax ID
+    not_vat_payer: The supplier is not a VAT payer.
+    order: Order
+    issued_on: Issued on
+    due_on: Due on
+    payment: "Payment: cash on delivery."
+    total: Total
+    print_hint: Use the print function of your browser to print or save as PDF.
+    back: Back to the order
   auth:
     log_in: Log in
     register: Register

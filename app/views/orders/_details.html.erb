@@ -53,3 +53,15 @@
 <% end %>
 
 <p><%= t("checkout.payment") %></p>
+
+<% if order.invoices.any? %>
+  <h2><%= t("invoices.documents") %></h2>
+  <ul class="documents">
+    <% order.invoices.each do |invoice| %>
+      <li>
+        <%= link_to "#{t("invoices.titles.#{invoice.kind}")} #{invoice.number}", order_invoice_path(order, invoice) %>
+        (<%= l invoice.issued_on %>, <%= invoice.currency_object.format(invoice.total_cents) %>)
+      </li>
+    <% end %>
+  </ul>
+<% end %>

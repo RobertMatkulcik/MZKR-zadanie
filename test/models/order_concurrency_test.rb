@@ -17,6 +17,7 @@ class OrderConcurrencyTest < ActiveSupport::TestCase
 
   teardown do
     orders = Order.joins(:order_items).where(order_items: { product_id: @products.map(&:id) }).distinct.to_a
+    Invoice.where(order: orders).delete_all
     OrderItem.where(order: orders).delete_all
     Order.where(id: orders.map(&:id)).delete_all
     Product.where(id: @products.map(&:id)).delete_all

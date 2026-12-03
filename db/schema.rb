@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_131500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -77,6 +77,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_130000) do
     t.datetime "updated_at", null: false
     t.index ["currency"], name: "index_exchange_rates_on_currency", unique: true
     t.check_constraint "rate > 0::numeric", name: "exchange_rates_rate_positive"
+  end
+
+  create_table "invoices", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.integer "kind", default: 0, null: false
+    t.integer "year", null: false
+    t.integer "sequence", null: false
+    t.string "number", null: false
+    t.bigint "corrected_invoice_id"
+    t.date "issued_on", null: false
+    t.date "due_on"
+    t.string "currency", null: false
+    t.integer "total_cents", null: false
+    t.jsonb "supplier", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["corrected_invoice_id"], name: "index_invoices_on_corrected_invoice_id"
+    t.index ["kind", "year", "sequence"], name: "index_invoices_on_kind_and_year_and_sequence", unique: true
+    t.index ["number"], name: "index_invoices_on_number", unique: true
+    t.index ["order_id"], name: "index_invoices_on_order_id"
   end
 
   create_table "order_items", force: :cascade do |t|
@@ -152,6 +172,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_130000) do
   end
 
   add_foreign_key "category_parameters", "categories"
+  add_foreign_key "invoices", "invoices", column: "corrected_invoice_id"
+  add_foreign_key "invoices", "orders"
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products"
   add_foreign_key "orders", "customers"
