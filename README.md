@@ -67,6 +67,12 @@ však pre tento repozitár vypnuté.
 - Platba sa nerieši (podľa zadania); predpokladá sa dobierka. Doprava je
   jediná a zadarmo.
 - Ceny sú konečné a v eurách, DPH sa osobitne nepočíta.
+- Doručuje sa na Slovensko a do Česka: PSČ musí mať 5 číslic. Telefón je
+  nepovinný; ak je vyplnený, musí mať 9 – 15 číslic s voliteľnou predvoľbou.
+- Všetky údaje objednávky sa validujú na serveri (povinné polia, formát
+  e-mailu, PSČ a telefónu, maximálne dĺžky) a pred uložením sa normalizujú
+  (orezanie medzier, malé písmená v e-maile, jednotný tvar PSČ). HTML atribúty
+  vo formulári sú len pohodlie pre používateľa, nie ochrana.
 - Potvrdzovací e-mail sa neposiela; zákazník dostane odkaz na stránku objednávky.
 - Stránka objednávky je dostupná cez náhodný token v URL (nie cez poradové
   `id`), takže objednávky cudzích zákazníkov sa nedajú uhádnuť ani prechádzať.

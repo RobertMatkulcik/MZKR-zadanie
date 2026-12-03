@@ -89,6 +89,74 @@ class OrderTest < ActiveSupport::TestCase
     assert_equal 10, products(:guitar).reload.stock
   end
 
+  test "normalizes delivery details" do
+    @cart.add(products(:guitar), 1)
+
+    order = Order.place(cart: @cart, attributes: @attributes.merge(
+      customer_name: "  Jana   Nováková ",
+      email: " Jana@Example.COM ",
+      phone: "+421 900 123 456",
+      postal_code: "81101",
+      note: "   "
+    ))
+
+    assert order.persisted?
+    assert_equal "Jana Nováková", order.customer_name
+    assert_equal "jana@example.com", order.email
+    assert_equal "+421900123456", order.phone
+    assert_equal "811 01", order.postal_code
+    assert_nil order.note
+  end
+
+  test "rejects whitespace-only required fields" do
+    order = Order.new(@attributes.merge(customer_name: "   ", street: " ", city: "\t"))
+
+    assert_not order.valid?
+    assert_includes order.errors[:customer_name], "can't be blank"
+    assert_includes order.errors[:street], "can't be blank"
+    assert_includes order.errors[:city], "can't be blank"
+  end
+
+  test "rejects a malformed postal code" do
+    [ "abc", "1234", "123456", "81 101x" ].each do |postal_code|
+      order = Order.new(@attributes.merge(postal_code: postal_code))
+
+      assert_not order.valid?
+      assert_includes order.errors[:postal_code], "must have 5 digits, e.g. 811 01", postal_code
+    end
+  end
+
+  test "rejects a malformed phone number but allows a blank one" do
+    [ "abc", "123", "+421 900 abc 456" ].each do |phone|
+      order = Order.new(@attributes.merge(phone: phone))
+
+      assert_not order.valid?
+      assert order.errors[:phone].any?, phone
+    end
+
+    order = Order.new(@attributes.merge(phone: ""))
+    order.valid?
+    assert_empty order.errors[:phone]
+  end
+
+  test "rejects a malformed e-mail" do
+    [ "jana", "jana@", "@example.com", "jana example@x.sk" ].each do |email|
+      order = Order.new(@attributes.merge(email: email))
+
+      assert_not order.valid?
+      assert_includes order.errors[:email], "is invalid", email
+    end
+  end
+
+  test "limits the length of text fields" do
+    order = Order.new(@attributes.merge(customer_name: "a" * 101, street: "a" * 101, city: "a" * 101, note: "a" * 1001))
+
+    assert_not order.valid?
+    %i[customer_name street city note].each do |attribute|
+      assert order.errors[attribute].any?, attribute.to_s
+    end
+  end
+
   test "an ordered product cannot be deleted" do
     @cart.add(products(:guitar), 1)
     Order.place(cart: @cart, attributes: @attributes)

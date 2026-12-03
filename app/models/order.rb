@@ -5,8 +5,28 @@ class Order < ApplicationRecord
 
   enum :status, { received: 0, shipped: 1, cancelled: 2 }
 
-  validates :customer_name, :street, :city, :postal_code, presence: true
-  validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
+  # Accepts "81101" as well as "811 01"; stored in the latter form.
+  POSTAL_CODE_FORMAT = /\A\d{3} \d{2}\z/
+  # Optional leading "+", then 9-15 digits (spaces are removed on input).
+  PHONE_FORMAT = /\A\+?\d{9,15}\z/
+
+  normalizes :customer_name, :street, :city, with: ->(value) { value.squish }
+  normalizes :email, with: ->(value) { value.strip.downcase }
+  normalizes :phone, with: ->(value) { value.gsub(/[\s\-()\/]/, "").presence }
+  normalizes :postal_code, with: ->(value) { value.gsub(/\s/, "").sub(/\A(\d{3})(\d{2})\z/, '\1 \2') }
+  normalizes :note, with: ->(value) { value.strip.presence }
+
+  validates :customer_name, presence: true, length: { minimum: 2, maximum: 100, allow_blank: true }
+  validates :street, presence: true, length: { maximum: 100 }
+  validates :city, presence: true, length: { maximum: 100 }
+  validates :email, presence: true, length: { maximum: 254 },
+                    format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
+  validates :postal_code, presence: true,
+                          format: { with: POSTAL_CODE_FORMAT, message: "must have 5 digits, e.g. 811 01", allow_blank: true }
+  validates :phone, format: { with: PHONE_FORMAT, message: "must be a valid phone number, e.g. +421 900 123 456" },
+                    allow_nil: true
+  validates :note, length: { maximum: 1000 }
+  validates :total_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :order_items, presence: { message: "can't be empty" }
   validate :items_must_be_in_stock, on: :create
 

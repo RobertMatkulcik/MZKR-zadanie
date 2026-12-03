@@ -68,6 +68,20 @@ class CheckoutTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "Yamaha Pacifica 112V"
   end
 
+  test "server validates the format of delivery details" do
+    post cart_items_path, params: { product_id: products(:guitar).id }
+
+    assert_no_difference -> { Order.count } do
+      post orders_path, params: { order: @order_params[:order].merge(postal_code: "abc", phone: "12") }
+    end
+
+    assert_response :unprocessable_content
+    assert_select "#error_explanation li", text: "Postal code must have 5 digits, e.g. 811 01"
+    assert_select "#error_explanation li", text: /Phone must be a valid phone number/
+    assert_select "input[name='order[customer_name]'][value='Jana Nováková']"
+    assert_equal 10, products(:guitar).reload.stock
+  end
+
   test "order is refused when the product sold out in the meantime" do
     post cart_items_path, params: { product_id: products(:strings).id, quantity: 2 }
     products(:strings).update!(stock: 0)

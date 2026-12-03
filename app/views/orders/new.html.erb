@@ -44,7 +44,7 @@
 
   <p>
     <%= form.label :customer_name, "Full name" %><br>
-    <%= form.text_field :customer_name, required: true, autocomplete: "name" %>
+    <%= form.text_field :customer_name, required: true, maxlength: 100, autocomplete: "name" %>
   </p>
   <p>
     <%= form.label :email %><br>
@@ -52,23 +52,23 @@
   </p>
   <p>
     <%= form.label :phone, "Phone (optional)" %><br>
-    <%= form.telephone_field :phone, autocomplete: "tel" %>
+    <%= form.telephone_field :phone, placeholder: "+421 900 123 456", autocomplete: "tel" %>
   </p>
   <p>
     <%= form.label :street, "Street and number" %><br>
-    <%= form.text_field :street, required: true, autocomplete: "street-address" %>
+    <%= form.text_field :street, required: true, maxlength: 100, autocomplete: "street-address" %>
   </p>
   <p>
     <%= form.label :city %><br>
-    <%= form.text_field :city, required: true, autocomplete: "address-level2" %>
+    <%= form.text_field :city, required: true, maxlength: 100, autocomplete: "address-level2" %>
   </p>
   <p>
     <%= form.label :postal_code %><br>
-    <%= form.text_field :postal_code, required: true, autocomplete: "postal-code" %>
+    <%= form.text_field :postal_code, required: true, placeholder: "811 01", autocomplete: "postal-code" %>
   </p>
   <p>
     <%= form.label :note, "Note (optional)" %><br>
-    <%= form.text_area :note, rows: 3 %>
+    <%= form.text_area :note, rows: 3, maxlength: 1000 %>
   </p>
 
   <p>Payment: cash on delivery.</p>
