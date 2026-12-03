@@ -1,0 +1,102 @@
+require "test_helper"
+
+class CheckoutTest < ActionDispatch::IntegrationTest
+  setup do
+    @order_params = {
+      order: {
+        customer_name: "Jana Nováková",
+        email: "jana@example.com",
+        street: "Hlavná 1",
+        city: "Bratislava",
+        postal_code: "811 01",
+        note: "Please ring twice."
+      }
+    }
+  end
+
+  test "customer picks a product and orders it" do
+    get root_path
+    assert_select "td", text: "Ceramic Mug"
+
+    post cart_items_path, params: { product_id: products(:mug).id, quantity: 2 }
+    follow_redirect!
+    assert_select "a", text: "Proceed to checkout"
+
+    get new_order_path
+    assert_response :success
+    assert_select "tfoot th", text: "25,80 €"
+
+    assert_difference -> { Order.count } => 1, -> { OrderItem.count } => 1 do
+      post orders_path, params: @order_params
+    end
+
+    order = Order.last
+    assert_redirected_to order_path(order)
+    follow_redirect!
+    assert_select "h1", text: "Order #{order.number}"
+    assert_select "td", text: "Ceramic Mug"
+    assert_select "tfoot th", text: "25,80 €"
+
+    assert_equal 8, products(:mug).reload.stock
+
+    get cart_path
+    assert_select "p", text: "Your cart is empty."
+  end
+
+  test "checkout is not available with an empty cart" do
+    get new_order_path
+    assert_redirected_to cart_path
+
+    assert_no_difference -> { Order.count } do
+      post orders_path, params: @order_params
+    end
+    assert_redirected_to cart_path
+  end
+
+  test "invalid delivery details re-render the form and keep the cart" do
+    post cart_items_path, params: { product_id: products(:mug).id }
+
+    assert_no_difference -> { Order.count } do
+      post orders_path, params: { order: { customer_name: "", email: "nope" } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select "#error_explanation li", text: "Customer name can't be blank"
+    assert_select "#error_explanation li", text: "Email is invalid"
+
+    get cart_path
+    assert_select "td", text: "Ceramic Mug"
+  end
+
+  test "order is refused when the product sold out in the meantime" do
+    post cart_items_path, params: { product_id: products(:pins).id, quantity: 2 }
+    products(:pins).update!(stock: 0)
+
+    assert_no_difference -> { Order.count } do
+      post orders_path, params: @order_params
+    end
+
+    assert_response :unprocessable_content
+    assert_select "#error_explanation li", text: "Enamel Pin Set is sold out."
+  end
+
+  test "order detail is reachable only through its token" do
+    post cart_items_path, params: { product_id: products(:mug).id }
+    post orders_path, params: @order_params
+    order = Order.last
+
+    get "/orders/#{order.id}"
+    assert_response :not_found
+
+    get "/orders/#{order.token}"
+    assert_response :success
+  end
+
+  test "missing order parameters respond with 400" do
+    post cart_items_path, params: { product_id: products(:mug).id }
+
+    post orders_path, params: {}
+
+    assert_response :bad_request
+  end
+end

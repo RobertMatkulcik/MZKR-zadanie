@@ -1,0 +1,79 @@
+<h1>Checkout</h1>
+
+<h2>Order summary</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Product</th>
+      <th>Unit price</th>
+      <th>Quantity</th>
+      <th>Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% current_cart.items.each do |item| %>
+      <tr>
+        <td><%= item.product.name %></td>
+        <td><%= price(item.product.price_cents) %></td>
+        <td><%= item.quantity %></td>
+        <td><%= price(item.total_cents) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+  <tfoot>
+    <tr>
+      <th colspan="3">Total</th>
+      <th><%= price(current_cart.total_cents) %></th>
+    </tr>
+  </tfoot>
+</table>
+
+<h2>Delivery details</h2>
+
+<%= form_with model: @order do |form| %>
+  <% if @order.errors.any? %>
+    <div id="error_explanation">
+      <p>The order could not be placed:</p>
+      <ul>
+        <% @order.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <p>
+    <%= form.label :customer_name, "Full name" %><br>
+    <%= form.text_field :customer_name, required: true, autocomplete: "name" %>
+  </p>
+  <p>
+    <%= form.label :email %><br>
+    <%= form.email_field :email, required: true, autocomplete: "email" %>
+  </p>
+  <p>
+    <%= form.label :phone, "Phone (optional)" %><br>
+    <%= form.telephone_field :phone, autocomplete: "tel" %>
+  </p>
+  <p>
+    <%= form.label :street, "Street and number" %><br>
+    <%= form.text_field :street, required: true, autocomplete: "street-address" %>
+  </p>
+  <p>
+    <%= form.label :city %><br>
+    <%= form.text_field :city, required: true, autocomplete: "address-level2" %>
+  </p>
+  <p>
+    <%= form.label :postal_code %><br>
+    <%= form.text_field :postal_code, required: true, autocomplete: "postal-code" %>
+  </p>
+  <p>
+    <%= form.label :note, "Note (optional)" %><br>
+    <%= form.text_area :note, rows: 3 %>
+  </p>
+
+  <p>Payment: cash on delivery.</p>
+
+  <%= form.submit "Place order" %>
+<% end %>
+
+<p><%= link_to "Back to cart", cart_path %></p>

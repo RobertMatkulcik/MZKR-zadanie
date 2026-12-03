@@ -10,7 +10,36 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_101500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_103000) do
+  create_table "order_items", force: :cascade do |t|
+    t.integer "order_id", null: false
+    t.integer "product_id", null: false
+    t.string "product_name", null: false
+    t.integer "unit_price_cents", null: false
+    t.integer "quantity", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["order_id"], name: "index_order_items_on_order_id"
+    t.index ["product_id"], name: "index_order_items_on_product_id"
+    t.check_constraint "quantity > 0", name: "order_items_quantity_positive"
+  end
+
+  create_table "orders", force: :cascade do |t|
+    t.string "token", null: false
+    t.integer "status", default: 0, null: false
+    t.string "customer_name", null: false
+    t.string "email", null: false
+    t.string "phone"
+    t.string "street", null: false
+    t.string "city", null: false
+    t.string "postal_code", null: false
+    t.text "note"
+    t.integer "total_cents", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_orders_on_token", unique: true
+  end
+
   create_table "products", force: :cascade do |t|
     t.string "name", null: false
     t.text "description"
@@ -21,4 +50,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_101500) do
     t.check_constraint "price_cents >= 0", name: "products_price_cents_non_negative"
     t.check_constraint "stock >= 0", name: "products_stock_non_negative"
   end
+
+  add_foreign_key "order_items", "orders"
+  add_foreign_key "order_items", "products"
 end
