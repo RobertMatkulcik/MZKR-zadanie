@@ -20,7 +20,8 @@ inštancia má naplnený katalóg.
 | Čo | Kde |
 | --- | --- |
 | Obchod | <http://localhost:3000> |
-| Administrácia objednávok | <http://localhost:3000/admin> |
+| Prihlásenie zákazníka | <http://localhost:3000/session/new> |
+| Administrácia objednávok | <http://localhost:3000/admin> (vlastné prihlásenie) |
 
 Účty vytvorené seederom pri lokálnom behu:
 
@@ -66,7 +67,8 @@ však pre tento repozitár vypnuté.
   vlastných objednávok a predvyplnené údaje pri objednávke. Nákup bez
   registrácie ostáva možný.
 - **Administrácia** – zoznam a detail objednávok, označenie ako odoslaná,
-  zrušenie (vráti tovar na sklad); prístupná len používateľom s rolou admin.
+  zrušenie (vráti tovar na sklad); má vlastné prihlásenie oddelené od
+  zákazníckeho.
 
 ## Predpoklady a rozhodnutia
 
@@ -75,8 +77,11 @@ však pre tento repozitár vypnuté.
 - Registrácia je dobrovoľná. Hosť zadá kontaktné a doručovacie údaje priamo
   pri objednávke; prihlásenému zákazníkovi sa meno a e-mail predvyplnia
   a objednávka sa mu zapíše do histórie.
-- Zákazníci aj administrátori sú v jednej tabuľke `users` a líšia sa rolou.
-  Prihlasujú sa tým istým formulárom.
+- Zákazníci a administrátori sú dva oddelené typy účtov v samostatných
+  tabuľkách (`customers`, `admin_users`) s vlastným prihlásením. Dôvody:
+  administrátorom sa nedá stať cez zákaznícku časť obchodu ani chybou
+  v kontrole roly, každý typ má iné pravidlá (platnosť prihlásenia) a časom
+  iné dáta. Spoločné správanie (heslo, e-mail) je v module `Account`.
 - Platba sa nerieši (podľa zadania); predpokladá sa dobierka. Doprava je
   jediná a zadarmo.
 - Ceny sú konečné a v eurách, DPH sa osobitne nepočíta.
@@ -117,11 +122,11 @@ však pre tento repozitár vypnuté.
 
 **Administrácia**
 
-- Administrátor je používateľ s rolou `admin`. Rola sa nedá získať
-  registráciou ani cez formulár; prvého administrátora vytvára seeder z
-  `ADMIN_EMAIL` a `ADMIN_PASSWORD`. Predvolené heslo existuje len pre lokálny
-  vývoj a testy, inde seeder bez `ADMIN_PASSWORD` skončí chybou.
-- Zákazníkovi sa administrácia tvári ako neexistujúca stránka (404).
+- Administrátori sa neregistrujú; prvého vytvára seeder z `ADMIN_EMAIL`
+  a `ADMIN_PASSWORD`. Predvolené heslo existuje len pre lokálny vývoj a testy,
+  inde seeder bez `ADMIN_PASSWORD` skončí chybou.
+- Prihlásenie zákazníka a administrátora sú na sebe nezávislé; v jednom
+  prehliadači môžu byť aktívne obe naraz.
 - Správa katalógu cez UI nie je súčasťou; kategórie a produkty sa plnia cez
   seeder (`db/seeds.rb`).
 
