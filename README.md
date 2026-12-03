@@ -2,7 +2,9 @@
 
 Jednoduchý e-shop s hudobnými nástrojmi v Ruby on Rails 8.1 (Ruby 3.4,
 PostgreSQL 17). Zákazník si prezrie produkty podľa kategórií, vloží ich do
-košíka a odošle objednávku; obchodník vidí objednávky v administrácii.
+košíka a odošle objednávku; obchodník v administrácii spravuje kategórie,
+produkty a objednávky. Obchod je dvojjazyčný (angličtina, slovenčina) a predáva
+v dvoch menách (EUR, CZK).
 
 ## Ako projekt spustiť
 
@@ -21,7 +23,7 @@ inštancia má naplnený katalóg.
 | --- | --- |
 | Obchod | <http://localhost:3000> |
 | Prihlásenie zákazníka | <http://localhost:3000/session/new> |
-| Administrácia objednávok | <http://localhost:3000/admin> (vlastné prihlásenie) |
+| Administrácia | <http://localhost:3000/admin> (vlastné prihlásenie) |
 
 Účty vytvorené seederom pri lokálnom behu:
 
@@ -56,8 +58,13 @@ však pre tento repozitár vypnuté.
 
 ## Čo aplikácia vie
 
-- **Katalóg** – kategórie, zoznam produktov a detail so značkou, cenou
-  a dostupnosťou.
+- **Katalóg** – kategórie, zoznam produktov a detail so značkou, cenou,
+  dostupnosťou a parametrami.
+- **Parametre kategórií** – každá kategória má vlastné parametre (napr. počet
+  pražcov pri gitarách) a produkty v nej k nim majú hodnoty.
+- **Jazyky** – angličtina a slovenčina, prepínač v hlavičke. Preložené je
+  rozhranie, validačné hlášky, názvy kategórií a parametrov a popisy produktov.
+- **Meny** – EUR a CZK, prepínač v hlavičke. Objednávka si pamätá menu aj kurz.
 - **Košík** – pridanie, zmena množstva, odobratie; množstvo je obmedzené skladom.
 - **Objednávka** – formulár s doručovacími údajmi, validácie, potvrdzovacia
   stránka s číslom objednávky.
@@ -66,9 +73,10 @@ však pre tento repozitár vypnuté.
 - **Zákaznícky účet** – registrácia, prihlásenie, odhlásenie, história
   vlastných objednávok a predvyplnené údaje pri objednávke. Nákup bez
   registrácie ostáva možný.
-- **Administrácia** – zoznam a detail objednávok, označenie ako odoslaná,
-  zrušenie (vráti tovar na sklad); má vlastné prihlásenie oddelené od
-  zákazníckeho.
+- **Administrácia** – správa kategórií vrátane ich parametrov, správa
+  produktov (cena, sklad, preklady, hodnoty parametrov), zoznam a detail
+  objednávok, označenie ako odoslaná, zrušenie (vráti tovar na sklad). Má
+  vlastné prihlásenie oddelené od zákazníckeho.
 
 ## Predpoklady a rozhodnutia
 
@@ -84,7 +92,7 @@ však pre tento repozitár vypnuté.
   iné dáta. Spoločné správanie (heslo, e-mail) je v module `Account`.
 - Platba sa nerieši (podľa zadania); predpokladá sa dobierka. Doprava je
   jediná a zadarmo.
-- Ceny sú konečné a v eurách, DPH sa osobitne nepočíta.
+- Ceny sú konečné, DPH sa osobitne nepočíta.
 - Doručuje sa na Slovensko a do Česka: PSČ musí mať 5 číslic. Telefón je
   nepovinný; ak je vyplnený, musí mať 9 – 15 číslic s voliteľnou predvoľbou.
 - Všetky údaje objednávky sa validujú na serveri (povinné polia, formát
@@ -109,6 +117,35 @@ však pre tento repozitár vypnuté.
   a názvy sa vždy čítajú z databázy. Netreba tak tabuľku košíkov ani upratovanie
   opustených košíkov; nevýhodou je, že košík sa neprenáša medzi zariadeniami.
 
+**Jazyky a meny**
+
+- Jazyk a mena sú voľbou návštevníka uloženou v session; predvolená je
+  angličtina a euro. Jazyk v URL (`/sk/...`) by bol lepší pre vyhľadávače, je
+  uvedený medzi ďalšími krokmi.
+- Preklady rozhrania sú v `config/locales`. Preklady obsahu katalógu sú
+  v stĺpcoch podľa jazyka (`name_en`, `name_sk`); chýbajúci slovenský text sa
+  nahradí anglickým. Pri dvoch jazykoch je to najjednoduchšie riešenie, pri
+  väčšom počte by preklady patrili do samostatnej tabuľky.
+- Názov a značka produktu sa neprekladajú (sú to obchodné názvy), hodnoty
+  parametrov tiež nie (čísla a technické označenia).
+- Ceny v katalógu sú v základnej mene (EUR). Ostatné meny sa prepočítavajú
+  pevným kurzom z `config/currencies.yml`; kurzy sa neaktualizujú automaticky.
+- Prepočíta sa jednotková cena a zaokrúhli na celé centy/haliere, až potom sa
+  násobí množstvom. Košík aj objednávka počítajú rovnako, takže sa súčty zhodujú.
+- Objednávka si ukladá menu, použitý kurz a sumy v tejto mene. Neskoršia zmena
+  kurzu ani prepnutie meny už existujúcu objednávku nezmení.
+- Administrácia je len v angličtine a ceny sa v nej zadávajú v EUR.
+
+**Katalóg a parametre**
+
+- Parameter sa definuje na kategórii, hodnotu má produkt. Hodnota je text;
+  typy parametrov (číslo, výber z možností) a filtrovanie podľa nich nie sú
+  súčasťou.
+- Zmazanie parametra zmaže aj jeho hodnoty na produktoch; presun produktu do
+  inej kategórie zahodí hodnoty parametrov pôvodnej kategórie.
+- Slug kategórie sa po vytvorení sám nemení, aby ostali platné odkazy.
+- Sklad sa v administrácii zadáva ako absolútna hodnota.
+
 **Sklad a súbežnosť**
 
 - Sklad sa rezervuje až odoslaním objednávky, nie vložením do košíka.
@@ -127,8 +164,8 @@ však pre tento repozitár vypnuté.
   inde seeder bez `ADMIN_PASSWORD` skončí chybou.
 - Prihlásenie zákazníka a administrátora sú na sebe nezávislé; v jednom
   prehliadači môžu byť aktívne obe naraz.
-- Správa katalógu cez UI nie je súčasťou; kategórie a produkty sa plnia cez
-  seeder (`db/seeds.rb`).
+- Katalóg sa dá spravovať v administrácii; seeder (`db/seeds.rb`) zároveň
+  naplní čistú inštanciu kategóriami, parametrami a produktmi.
 
 **Bezpečnosť**
 
@@ -161,11 +198,12 @@ však pre tento repozitár vypnuté.
   Prístupové údaje sa berú z premenných prostredia (`DB_HOST`, `DB_USER`,
   `DB_PASSWORD`); hodnoty v `compose.yaml` sú určené len na lokálny beh.
 - Rozhranie je HTML renderované na serveri s jedným súborom čistého CSS, bez
-  JavaScriptu a bez build kroku, v angličtine.
+  JavaScriptu a bez build kroku.
 - Docker image je určený na vývoj a kontrolu zadania, nie na produkčné nasadenie.
 
 ## Čo by nasledovalo
 
-Správa katalógu v administrácii, vyhľadávanie a filtrovanie, obrázky produktov,
+Jazyk v URL, filtrovanie podľa parametrov, vyhľadávanie, obrázky produktov,
+ceny zadané osobitne pre každú menu, automatická aktualizácia kurzov,
 potvrdzovacie e-maily, stránkovanie katalógu,
 spôsoby dopravy a platby, DPH, obnova hesla a uložené adresy zákazníka.
