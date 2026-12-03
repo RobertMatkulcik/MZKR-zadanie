@@ -14,7 +14,8 @@ Jediný predpoklad je Docker s Docker Compose.
 docker compose up --build
 ```
 
-Spustí sa aplikácia aj databáza PostgreSQL. Aplikácia beží na
+Spustí sa aplikácia, databáza PostgreSQL a služba, ktorá sťahuje aktuálne
+kurzy mien. Aplikácia beží na
 <http://localhost:3000>. Pri prvom štarte sa automaticky vytvorí databáza,
 spustia sa migrácie a seeder nahrá kategórie a produkty, takže aj čistá
 inštancia má naplnený katalóg.
@@ -74,7 +75,8 @@ však pre tento repozitár vypnuté.
   vlastných objednávok a predvyplnené údaje pri objednávke. Nákup bez
   registrácie ostáva možný.
 - **Administrácia** – správa kategórií vrátane ich parametrov, správa
-  produktov (cena, sklad, preklady, hodnoty parametrov), zoznam a detail
+  produktov (cena, sklad, preklady, hodnoty parametrov), nastavenie kurzov
+  (ručné stiahnutie, ručný kurz), zoznam a detail
   objednávok, označenie ako odoslaná, zrušenie (vráti tovar na sklad). Má
   vlastné prihlásenie oddelené od zákazníckeho.
 
@@ -129,7 +131,19 @@ však pre tento repozitár vypnuté.
 - Názov a značka produktu sa neprekladajú (sú to obchodné názvy), hodnoty
   parametrov tiež nie (čísla a technické označenia).
 - Ceny v katalógu sú v základnej mene (EUR). Ostatné meny sa prepočítavajú
-  pevným kurzom z `config/currencies.yml`; kurzy sa neaktualizujú automaticky.
+  aktuálnym kurzom, ktorý sa sťahuje z kurzového lístka NBS (záložne z ECB,
+  odkiaľ NBS kurzy preberá).
+- Sťahovanie robí `UpdateExchangeRatesJob`. V Docker Compose ho spúšťa služba
+  `scheduler` pri štarte a potom každú hodinu; v produkcii by ho spúšťal cron
+  alebo plánovač fronty úloh. Ručne: `bin/rails exchange_rates:update` alebo
+  tlačidlo v administrácii (Settings).
+- Zlyhanie sťahovania nesmie nič pokaziť: krátke timeouty, len HTTPS, dva
+  zdroje, a kurz sa prijme len vtedy, ak je to kladné číslo, nie je starší
+  než 10 dní a nelíši sa od používaného kurzu o viac než 20 %. Inak ostáva
+  platiť posledný známy kurz. Kým sa nič nestiahlo (napr. bez internetu),
+  použije sa záložný kurz z `config/currencies.yml`.
+- Administrátor môže kurz nastaviť ručne; automatická aktualizácia ho potom
+  neprepíše, kým ho neprepne späť.
 - Prepočíta sa jednotková cena a zaokrúhli na celé centy/haliere, až potom sa
   násobí množstvom. Košík aj objednávka počítajú rovnako, takže sa súčty zhodujú.
 - Objednávka si ukladá menu, použitý kurz a sumy v tejto mene. Neskoršia zmena
@@ -204,6 +218,6 @@ však pre tento repozitár vypnuté.
 ## Čo by nasledovalo
 
 Jazyk v URL, filtrovanie podľa parametrov, vyhľadávanie, obrázky produktov,
-ceny zadané osobitne pre každú menu, automatická aktualizácia kurzov,
+ceny zadané osobitne pre každú menu,
 potvrdzovacie e-maily, stránkovanie katalógu,
 spôsoby dopravy a platby, DPH, obnova hesla a uložené adresy zákazníka.
