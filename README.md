@@ -74,7 +74,8 @@ však pre tento repozitár vypnuté.
 - **Zákaznícky účet** – registrácia, prihlásenie, odhlásenie, história
   vlastných objednávok a predvyplnené údaje pri objednávke. Nákup bez
   registrácie ostáva možný.
-- **Administrácia** – správa kategórií vrátane ich parametrov, správa
+- **Administrácia** – úvodný prehľad (objednávky na odoslanie, tržby podľa
+  meny, posledné objednávky, nízky sklad, kurzy), správa kategórií vrátane ich parametrov, správa
   produktov (cena, sklad, preklady, hodnoty parametrov), nastavenia (ponúkané
   a predvolené jazyky a meny, ručné stiahnutie kurzov, ručný kurz), zoznam a detail
   objednávok, označenie ako odoslaná, zrušenie (vráti tovar na sklad). Má

@@ -60,6 +60,7 @@
     <% if current_admin %>
       <div class="admin-bar">
         <span>Administration: <%= current_admin.name %></span>
+        <%= link_to "Dashboard", admin_root_path %>
         <%= link_to "Orders", admin_orders_path %>
         <%= link_to "Products", admin_products_path %>
         <%= link_to "Categories", admin_categories_path %>

@@ -1,0 +1,113 @@
+<h1>Dashboard</h1>
+
+<div class="tiles">
+  <%= link_to admin_orders_path, class: "tile" do %>
+    <span class="tile-value"><%= @orders_to_ship %></span>
+    <span class="tile-label">Orders to ship</span>
+  <% end %>
+  <div class="tile">
+    <span class="tile-value"><%= @orders_today %></span>
+    <span class="tile-label">Orders today</span>
+  </div>
+  <div class="tile">
+    <span class="tile-value"><%= @orders_total %></span>
+    <span class="tile-label">Orders in total</span>
+  </div>
+  <div class="tile">
+    <span class="tile-value"><%= @customers_total %></span>
+    <span class="tile-label">Registered customers</span>
+  </div>
+</div>
+
+<h2>Revenue</h2>
+<% if @revenue.empty? %>
+  <p class="hint">No orders yet.</p>
+<% else %>
+  <p class="hint">Sum of orders that were not cancelled, by the currency they were paid in.</p>
+  <table class="compact">
+    <tbody>
+      <% @revenue.sort.each do |code, cents| %>
+        <tr>
+          <th scope="row"><%= code %></th>
+          <td><%= (Currency.find(code) || Currency.base).format(cents) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<h2>Latest orders</h2>
+<% if @recent_orders.empty? %>
+  <p class="hint">No orders yet.</p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>Number</th>
+        <th>Placed on</th>
+        <th>Customer</th>
+        <th>Total</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @recent_orders.each do |order| %>
+        <tr>
+          <td><%= link_to order.number, admin_order_path(order) %></td>
+          <td><%= l order.created_at, format: :short %></td>
+          <td><%= order.customer_name %></td>
+          <td><%= order_price(order, order.total_cents) %></td>
+          <td><%= order.status.humanize %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <p><%= link_to "All orders", admin_orders_path %></p>
+<% end %>
+
+<h2>Low stock</h2>
+<% if @low_stock.empty? %>
+  <p class="hint">Every product has more than <%= Admin::DashboardController::LOW_STOCK_THRESHOLD %> pcs in stock.</p>
+<% else %>
+  <p class="hint">Products with <%= Admin::DashboardController::LOW_STOCK_THRESHOLD %> pcs or fewer.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Stock</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @low_stock.each do |product| %>
+        <tr>
+          <td><%= link_to product.full_name, edit_admin_product_path(product) %></td>
+          <td>
+            <% if product.in_stock? %>
+              <%= product.stock %> pcs
+            <% else %>
+              <span class="stock stock-out">Sold out</span>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<h2>Exchange rates</h2>
+<% if @rates.empty? %>
+  <p class="hint">No rate has been downloaded yet; the rates from the configuration are in use.</p>
+<% else %>
+  <table class="compact">
+    <tbody>
+      <% @rates.each do |rate| %>
+        <tr>
+          <th scope="row">1 EUR</th>
+          <td><%= number_with_precision(rate.rate, precision: 4, strip_insignificant_zeros: true) %> <%= rate.currency %></td>
+          <td><%= rate.source %>, <%= l rate.valid_on %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+<p><%= link_to "Settings", admin_exchange_rates_path %></p>

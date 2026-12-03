@@ -401,6 +401,48 @@ button.danger {
   min-width: 0;
 }
 
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--background);
+  color: var(--text);
+  text-decoration: none;
+}
+
+a.tile:hover {
+  border-color: var(--accent);
+}
+
+.tile-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tile-label {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+table.compact {
+  width: auto;
+}
+
+table.compact th {
+  padding-left: 0;
+  color: var(--muted);
+  font-weight: 400;
+}
+
 .settings-form fieldset {
   display: flex;
   flex-wrap: wrap;
