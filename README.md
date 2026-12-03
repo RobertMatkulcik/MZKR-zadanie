@@ -1,6 +1,8 @@
 # E-shop
 
-Jednoduchý e-shop v Ruby on Rails 8.1 (Ruby 3.4, SQLite).
+Jednoduchý e-shop v Ruby on Rails 8.1 (Ruby 3.4, SQLite). Zákazník si prezrie
+produkty, vloží ich do košíka a odošle objednávku; obchodník vidí objednávky
+v administrácii.
 
 ## Ako projekt spustiť
 
@@ -11,9 +13,19 @@ docker compose up --build
 ```
 
 Aplikácia beží na <http://localhost:3000>. Pri prvom štarte sa automaticky
-vytvorí databáza, spustia sa migrácie a nahrajú sa vzorové dáta.
+vytvorí databáza, spustia sa migrácie a nahrajú sa vzorové produkty.
 
-Iný port: `PORT=3001 docker compose up --build`.
+| Čo | Kde |
+| --- | --- |
+| Obchod | <http://localhost:3000> |
+| Administrácia objednávok | <http://localhost:3000/admin> (meno `admin`, heslo `admin`) |
+
+Nastaviteľné cez premenné prostredia: `PORT` (predvolene 3000), `ADMIN_USER`,
+`ADMIN_PASSWORD`. Na Linuxe s iným UID ako 1000 spustite
+`UID=$(id -u) GID=$(id -g) docker compose up --build`, aby súbory databázy
+patrili vášmu používateľovi.
+
+Čistý štart (zmazanie dát): `docker compose run --rm web bin/rails db:reset`.
 
 ## Kontrola projektu
 
@@ -26,6 +38,65 @@ Brakeman, testy, seedy) a nakoniec overí, že bežiaca aplikácia odpovedá cez
 
 Samotné testy: `docker compose run --rm web bin/rails test`.
 
-## Predpoklady
+## Čo aplikácia vie
 
-_Doplní sa priebežne._
+- **Katalóg** – zoznam produktov a detail s cenou a dostupnosťou.
+- **Košík** – pridanie, zmena množstva, odobratie; množstvo je obmedzené skladom.
+- **Objednávka** – formulár s doručovacími údajmi, validácie, potvrdzovacia
+  stránka s číslom objednávky.
+- **Sklad** – objednávka zníži stav skladu; ak sa tovar medzičasom vypredal,
+  objednávka sa odmietne ako celok a nič sa nezapíše.
+- **Administrácia** – zoznam a detail objednávok, označenie ako odoslaná,
+  zrušenie (vráti tovar na sklad).
+
+## Predpoklady a rozhodnutia
+
+**Zákazník a objednávka**
+
+- Nákup prebieha bez registrácie. Zákazník zadá kontaktné a doručovacie údaje
+  priamo pri objednávke.
+- Platba sa nerieši (podľa zadania); predpokladá sa dobierka. Doprava je
+  jediná a zadarmo.
+- Ceny sú konečné a v eurách, DPH sa osobitne nepočíta.
+- Potvrdzovací e-mail sa neposiela; zákazník dostane odkaz na stránku objednávky.
+- Stránka objednávky je dostupná cez náhodný token v URL (nie cez poradové
+  `id`), takže objednávky cudzích zákazníkov sa nedajú uhádnuť ani prechádzať.
+
+**Dáta**
+
+- Peniaze sú uložené ako celé číslo v centoch (`price_cents`), aby nevznikali
+  zaokrúhľovacie chyby.
+- Položka objednávky si ukladá kópiu názvu a ceny produktu. Neskoršia zmena
+  katalógu tak nemení už vytvorené objednávky.
+- Produkt, ktorý už bol objednaný, sa nedá zmazať.
+- Košík je v session (cookie) a obsahuje len `id` produktov a množstvá; ceny
+  a názvy sa vždy čítajú z databázy. Netreba tak tabuľku košíkov ani upratovanie
+  opustených košíkov; nevýhodou je, že košík sa neprenáša medzi zariadeniami.
+
+**Sklad a súbežnosť**
+
+- Sklad sa rezervuje až odoslaním objednávky, nie vložením do košíka.
+- Vytvorenie objednávky beží v jednej transakcii: sklad sa overí voči
+  aktuálnym dátam, objednávka sa uloží a sklad sa zníži. Poslednou poistkou je
+  `CHECK` obmedzenie v databáze (`stock >= 0`).
+- Pri nedostatku tovaru sa objednávka odmietne celá, čiastočné objednávky
+  nevznikajú.
+
+**Administrácia**
+
+- Chránená je cez HTTP Basic prihlásenie, údaje sa berú z premenných prostredia.
+  Predvolené `admin` / `admin` platí len pre lokálny vývoj a testy; mimo nich
+  aplikácia bez nastaveného `ADMIN_PASSWORD` nenaštartuje.
+- Správa produktov cez UI nie je súčasťou; produkty sa plnia cez `db/seeds.rb`.
+
+**Technické**
+
+- SQLite stačí pre rozsah zadania a nevyžaduje ďalšiu službu; prechod na
+  PostgreSQL je zmena v `config/database.yml` a `Gemfile`.
+- Rozhranie je čisté HTML renderované na serveri, bez JavaScriptu, v angličtine.
+- Docker image je určený na vývoj a kontrolu zadania, nie na produkčné nasadenie.
+
+## Čo by nasledovalo
+
+Správa produktov v administrácii, potvrdzovacie e-maily, stránkovanie katalógu,
+spôsoby dopravy a platby, DPH, používateľské účty s históriou objednávok.
