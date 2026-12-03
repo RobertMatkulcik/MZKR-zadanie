@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_121500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_123000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -49,6 +49,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_121500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_customers_on_email", unique: true
+  end
+
+  create_table "exchange_rates", force: :cascade do |t|
+    t.string "currency", null: false
+    t.decimal "rate", precision: 12, scale: 6, null: false
+    t.date "valid_on", null: false
+    t.string "source", null: false
+    t.boolean "manual", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["currency"], name: "index_exchange_rates_on_currency", unique: true
+    t.check_constraint "rate > 0::numeric", name: "exchange_rates_rate_positive"
   end
 
   create_table "order_items", force: :cascade do |t|

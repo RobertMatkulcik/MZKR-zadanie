@@ -4,7 +4,7 @@ module Preferences
 
   included do
     around_action :switch_locale
-    helper_method :current_currency
+    helper_method :current_currency, :currencies
   end
 
   private
@@ -16,6 +16,11 @@ module Preferences
     end
 
     def current_currency
-      @current_currency ||= Currency.find(session[:currency]) || Currency.base
+      @current_currency ||= currencies.find { |currency| currency.code == session[:currency] } || currencies.first
+    end
+
+    # Loaded once per request, so every price on a page uses the same rates.
+    def currencies
+      @currencies ||= Currency.all
     end
 end

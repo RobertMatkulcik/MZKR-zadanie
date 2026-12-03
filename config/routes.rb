@@ -23,6 +23,9 @@ Rails.application.routes.draw do
 
     resources :categories, except: :show, param: :slug
     resources :products, except: :show
+    resources :exchange_rates, only: %i[index update], param: :currency do
+      post :refresh, on: :collection
+    end
 
     resources :orders, only: %i[index show], param: :token do
       member do

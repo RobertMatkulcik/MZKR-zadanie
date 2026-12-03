@@ -1,0 +1,1 @@
+# No downloaded rates by default: tests use the rates from config/currencies.yml.

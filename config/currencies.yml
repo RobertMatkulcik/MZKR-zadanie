@@ -1,5 +1,6 @@
-# Currencies offered in the storefront. Catalogue prices are kept in EUR;
-# "rate" says how many units of the currency one euro is worth.
+# Currencies offered in the storefront. Catalogue prices are kept in EUR.
+# "rate" says how many units of the currency one euro is worth; it is only a
+# fallback used until the current rate is downloaded (UpdateExchangeRatesJob).
 shared:
   EUR:
     unit: "€"

@@ -1,13 +1,20 @@
 # A currency the customer can shop in. Catalogue prices are stored in the base
-# currency (EUR) and converted with a fixed rate from config/currencies.yml.
+# currency (EUR) and converted with an exchange rate.
+#
+# The rate is the latest one downloaded from the central bank (ExchangeRate).
+# The rate in config/currencies.yml is a fallback used until the first
+# successful download, so the shop always has a usable rate.
 class Currency
   BASE_CODE = "EUR"
 
   attr_reader :code, :unit, :rate
 
   def self.all
-    @all ||= Rails.application.config_for(:currencies).map do |code, settings|
-      new(code: code.to_s, unit: settings[:unit], rate: settings[:rate])
+    downloaded = ExchangeRate.current
+
+    settings.map do |code, options|
+      rate = code == BASE_CODE ? 1 : downloaded.fetch(code, options[:rate])
+      new(code: code, unit: options[:unit], rate: rate)
     end
   end
 
@@ -19,10 +26,28 @@ class Currency
     find(BASE_CODE)
   end
 
+  # Codes of the currencies whose rate has to be downloaded.
+  def self.foreign_codes
+    settings.keys - [ BASE_CODE ]
+  end
+
+  # Fallback rate from the configuration.
+  def self.configured_rate(code)
+    settings.dig(code.to_s, :rate)&.to_d
+  end
+
+  def self.settings
+    @settings ||= Rails.application.config_for(:currencies).to_h.transform_keys(&:to_s)
+  end
+
   def initialize(code:, unit:, rate:)
     @code = code
     @unit = unit
     @rate = rate.to_d
+  end
+
+  def ==(other)
+    other.is_a?(Currency) && other.code == code
   end
 
   # Converts an amount in base currency cents to this currency's cents.

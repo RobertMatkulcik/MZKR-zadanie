@@ -30,7 +30,7 @@ class Order < ApplicationRecord
   validates :note, length: { maximum: 1000 }
   validates :total_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :order_items, presence: { message: :empty }
-  validates :currency, inclusion: { in: ->(_) { Currency.all.map(&:code) } }
+  validates :currency, inclusion: { in: ->(_) { Currency.settings.keys } }
   validate :items_must_be_in_stock, on: :create
 
   # Turns the cart into an order. Everything happens in a single transaction:
@@ -97,6 +97,7 @@ class Order < ApplicationRecord
   end
 
   def currency_object
+    # Amounts on the order are final; only the unit and formatting are needed.
     Currency.find(currency) || Currency.base
   end
 

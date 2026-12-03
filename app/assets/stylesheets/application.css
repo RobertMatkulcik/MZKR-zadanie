@@ -401,7 +401,7 @@ button.danger {
   min-width: 0;
 }
 
-.admin-form .hint {
+.hint {
   color: var(--muted);
   font-size: 0.9rem;
 }

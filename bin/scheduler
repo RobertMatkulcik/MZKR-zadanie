@@ -1,0 +1,9 @@
+#!/bin/bash
+# Minimal scheduler for the Docker Compose setup: refreshes exchange rates at
+# start and then once an hour. A failed run is only logged; the loop goes on.
+INTERVAL="${EXCHANGE_RATES_INTERVAL:-3600}"
+
+while true; do
+  bin/rails exchange_rates:update || echo "exchange_rates:update exited with an error"
+  sleep "$INTERVAL"
+done

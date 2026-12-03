@@ -6,7 +6,7 @@ class PreferencesController < ApplicationController
       session[:locale] = params[:locale]
     end
 
-    if Currency.find(params[:currency])
+    if currencies.any? { |currency| currency.code == params[:currency] }
       session[:currency] = params[:currency]
     end
 

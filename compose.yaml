@@ -21,6 +21,22 @@ services:
       timeout: 3s
       retries: 20
 
+  # Keeps exchange rates up to date (see bin/scheduler).
+  scheduler:
+    build: .
+    user: "${UID:-1000}:${GID:-1000}"
+    command: ["bin/scheduler"]
+    environment:
+      DB_HOST: db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    volumes:
+      - .:/app
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+
   db:
     image: postgres:17
     environment:
