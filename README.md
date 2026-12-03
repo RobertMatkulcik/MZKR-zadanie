@@ -174,6 +174,10 @@ však pre tento repozitár vypnuté.
   uloží a sklad sa zníži. Dvaja zákazníci tak nemôžu kúpiť ten istý posledný
   kus. Produkty sa zamykajú vždy v rovnakom poradí, aby nevznikol deadlock.
   Poslednou poistkou je `CHECK` obmedzenie v databáze (`stock >= 0`).
+- Súbežnosť pokrýva test s paralelnými objednávkami z viacerých databázových
+  spojení (`test/models/order_concurrency_test.rb`): posledný kus sa predá len
+  raz, sklad nikdy neklesne pod nulu a objednávky s rovnakými produktmi
+  v opačnom poradí sa navzájom nezablokujú.
 - Pri nedostatku tovaru sa objednávka odmietne celá, čiastočné objednávky
   nevznikajú.
 
