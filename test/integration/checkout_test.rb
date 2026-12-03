@@ -106,6 +106,25 @@ class CheckoutTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "order page is kept out of caches and search engines" do
+    post cart_items_path, params: { product_id: products(:guitar).id }
+    post orders_path, params: @order_params
+
+    get order_path(Order.last)
+
+    assert_equal "no-store", response.headers["Cache-Control"]
+    assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+  end
+
+  test "responses carry a strict content security policy" do
+    get root_path
+
+    policy = response.headers["Content-Security-Policy"]
+    assert_includes policy, "default-src 'self'"
+    assert_includes policy, "script-src 'none'"
+    assert_includes policy, "frame-ancestors 'none'"
+  end
+
   test "missing order parameters respond with 400" do
     post cart_items_path, params: { product_id: products(:guitar).id }
 

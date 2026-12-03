@@ -114,6 +114,25 @@ však pre tento repozitár vypnuté.
 - Správa katalógu cez UI nie je súčasťou; kategórie a produkty sa plnia cez
   seeder (`db/seeds.rb`).
 
+**Bezpečnosť**
+
+- Administrátor je po 30 minútach nečinnosti odhlásený. Session je uložená
+  v šifrovanej cookie, ktorá sa na serveri nedá zneplatniť; časový limit tak
+  obmedzuje aj použiteľnosť prípadnej uniknutej cookie.
+- Počet pokusov je obmedzený podľa IP adresy: prihlásenie 10 za 3 minúty,
+  vytvorenie objednávky 10 za 10 minút (brzda proti hromadnému vykupovaniu
+  skladu skriptom).
+- Content Security Policy povoľuje len vlastný pôvod, skripty sú zakázané
+  úplne a stránky sa nedajú vložiť do rámu.
+- Stránky s osobnými údajmi (objednávka, administrácia) sa neukladajú do cache
+  a stránka objednávky je vylúčená z vyhľadávačov. Osobné údaje z objednávky
+  sa nezapisujú do logov.
+- Ceny, názvy a sklad sa nikdy neberú z požiadavky klienta, vždy z databázy;
+  formulár objednávky prijíma len vymenované polia.
+- Známe obmedzenia: jeden administrátorský účet s heslom v premennej
+  prostredia (bez dvojfaktorového overenia a bez audit logu), limit pokusov
+  je viazaný na IP adresu a kto pozná odkaz na objednávku, vidí jej údaje.
+
 **Technické**
 
 - Databáza je PostgreSQL, beží ako samostatná služba v Docker Compose.

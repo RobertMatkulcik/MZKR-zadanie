@@ -15,7 +15,7 @@ module Admin
         cart = session[:cart]
         reset_session
         session[:cart] = cart if cart
-        session[:admin] = true
+        session[:admin_seen_at] = Time.current.to_i
 
         redirect_to admin_root_path, notice: "You are logged in."
       else
@@ -25,7 +25,7 @@ module Admin
     end
 
     def destroy
-      session.delete(:admin)
+      session.delete(:admin_seen_at)
 
       redirect_to root_path, notice: "You have been logged out."
     end

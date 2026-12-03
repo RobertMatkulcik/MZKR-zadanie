@@ -1,5 +1,8 @@
 class OrdersController < ApplicationController
   before_action :require_items_in_cart, only: %i[new create]
+  # Slows down scripts that would place orders in bulk to drain the stock.
+  rate_limit to: 10, within: 10.minutes, only: :create,
+             with: -> { redirect_to cart_path, alert: "Too many orders. Please try again later." }
 
   def new
     @order = Order.new
@@ -19,6 +22,10 @@ class OrdersController < ApplicationController
   # Orders are looked up by their random token, so a customer can only see
   # an order whose link they know.
   def show
+    # The page shows personal data: keep it out of caches and search engines.
+    no_store
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+
     @order = Order.includes(:order_items).find_by!(token: params[:token])
   end
 

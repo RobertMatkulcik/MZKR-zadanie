@@ -54,6 +54,13 @@ class CartTest < ActiveSupport::TestCase
     assert_equal 0, @cart.total_cents
   end
 
+  test "holds a limited number of distinct products" do
+    Cart::MAX_PRODUCTS.times { |i| @store["fake-#{i}"] = 1 }
+
+    assert_equal 0, @cart.add(products(:guitar))
+    assert_equal 0, @cart.quantity_of(products(:guitar))
+  end
+
   test "stores only ids and quantities" do
     @cart.add(products(:guitar), 2)
 

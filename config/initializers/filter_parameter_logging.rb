@@ -6,3 +6,8 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc
 ]
+
+# Personal data entered at checkout must not end up in the logs either.
+Rails.application.config.filter_parameters += [
+  :customer_name, :phone, :street, :city, :postal_code, :note
+]

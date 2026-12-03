@@ -7,6 +7,10 @@ class Cart
     end
   end
 
+  # The session is stored in a cookie limited to 4 kB, so the number of
+  # distinct products is capped well below that.
+  MAX_PRODUCTS = 50
+
   # +store+ is a hash of product id (string) => quantity, kept in the session.
   def initialize(store)
     @store = store
@@ -21,6 +25,7 @@ class Cart
   # Sets the quantity of the product; zero or less removes it from the cart.
   def set(product, quantity)
     quantity = quantity.to_i.clamp(0, product.stock)
+    quantity = 0 if full? && !@store.key?(key(product))
 
     if quantity.zero?
       remove(product)
@@ -60,6 +65,10 @@ class Cart
 
   def empty?
     @store.empty?
+  end
+
+  def full?
+    @store.size >= MAX_PRODUCTS
   end
 
   private

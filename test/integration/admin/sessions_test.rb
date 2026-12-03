@@ -51,6 +51,41 @@ module Admin
       assert_select "nav", text: /Cart \(2\)/
     end
 
+    test "session expires after a period of inactivity" do
+      log_in_as_admin
+
+      travel 29.minutes do
+        get admin_orders_path
+        assert_response :success
+      end
+
+      # The previous request extended the session.
+      travel 50.minutes do
+        get admin_orders_path
+        assert_response :success
+      end
+
+      travel 90.minutes do
+        get admin_orders_path
+        assert_redirected_to new_admin_session_path
+      end
+    end
+
+    test "a forged session flag does not grant access" do
+      get admin_orders_path
+
+      assert_redirected_to new_admin_session_path
+      assert_nil session[:admin_seen_at]
+    end
+
+    test "back office pages are not cacheable" do
+      log_in_as_admin
+
+      get admin_orders_path
+
+      assert_equal "no-store", response.headers["Cache-Control"]
+    end
+
     test "login page redirects an already logged-in administrator" do
       log_in_as_admin
 
