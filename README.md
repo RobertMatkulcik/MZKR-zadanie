@@ -71,12 +71,15 @@ však pre tento repozitár vypnuté.
   stránka s číslom objednávky.
 - **Sklad** – objednávka zníži stav skladu; ak sa tovar medzičasom vypredal,
   objednávka sa odmietne ako celok a nič sa nezapíše.
+- **Zľavy** – zľavnená cena produktu (pôvodná cena je prečiarknutá) a zľavové
+  kupóny: percentuálne alebo na pevnú sumu, s platnosťou od – do a voľbou, či
+  platia aj na už zľavnené produkty.
 - **Zákaznícky účet** – registrácia, prihlásenie, odhlásenie, história
   vlastných objednávok a predvyplnené údaje pri objednávke. Nákup bez
   registrácie ostáva možný.
 - **Administrácia** – úvodný prehľad (objednávky na odoslanie, tržby podľa
   meny, posledné objednávky, nízky sklad, kurzy), správa kategórií vrátane ich parametrov, správa
-  produktov (cena, sklad, preklady, hodnoty parametrov), nastavenia (ponúkané
+  produktov (cena, sklad, preklady, hodnoty parametrov), zľavové kupóny, nastavenia (ponúkané
   a predvolené jazyky a meny, ručné stiahnutie kurzov, ručný kurz), zoznam a detail
   objednávok, označenie ako odoslaná, zrušenie (vráti tovar na sklad). Má
   vlastné prihlásenie oddelené od zákazníckeho.
@@ -165,6 +168,29 @@ však pre tento repozitár vypnuté.
   inej kategórie zahodí hodnoty parametrov pôvodnej kategórie.
 - Slug kategórie sa po vytvorení sám nemení, aby ostali platné odkazy.
 - Sklad sa v administrácii zadáva ako absolútna hodnota.
+
+**Zľavy a kupóny**
+
+- Zľavnená cena je voliteľná druhá cena produktu a musí byť nižšia než bežná.
+  Kým je vyplnená, produkt sa predáva za ňu; časové obmedzenie akcie nemá.
+- Kupón zadáva zákazník v košíku, na objednávku sa dá použiť jeden. Kód
+  nerozlišuje veľkosť písmen.
+- Percentuálny kupón sa počíta zo súčtu položiek, na ktoré sa vzťahuje. Kupón
+  na pevnú sumu je zadaný v EUR, prepočíta sa do meny objednávky a nikdy nie je
+  vyšší než súčet týchto položiek (objednávka nemôže vyjsť do mínusu).
+- Či kupón platí aj na zľavnené produkty, určuje jeho nastavenie; predvolene
+  nie, aby sa zľavy nesčítavali omylom. Kupón, ktorý sa nevzťahuje na nič
+  v košíku, sa dá použiť, ale zľava je nulová a zákazník to vidí.
+- Platnosť je daná dátumami od – do (vrátane, oba nepovinné) a príznakom
+  aktívnosti. Neznámy, expirovaný aj vypnutý kód dostane rovnakú odpoveď
+  a počet pokusov je obmedzený, aby sa kódy nedali hádať.
+- Platnosť sa overuje pri vložení do košíka, pri každom zobrazení a znova
+  v transakcii pri vytvorení objednávky. Kupón, ktorý medzitým prestal
+  platiť, z košíka vypadne.
+- Objednávka si ukladá kód kupónu a výšku zľavy vo svojej mene. Neskoršia
+  zmena alebo zmazanie kupónu ju nezmení.
+- Nie je súčasťou: limit počtu použití kupónu, minimálna hodnota objednávky,
+  kupóny viazané na kategóriu alebo zákazníka.
 
 **Sklad a súbežnosť**
 
