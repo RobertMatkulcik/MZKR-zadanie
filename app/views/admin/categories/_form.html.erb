@@ -20,19 +20,23 @@
     Fill in an empty row to add a parameter. Removing a parameter also removes its values from products.
   </p>
 
-  <table>
+  <table class="parameter-rows">
     <thead>
       <tr>
         <th>Name (English)</th>
         <th>Name (Slovak)</th>
-        <th>Position</th>
-        <th>Remove</th>
+        <th class="narrow">Position</th>
+        <th class="narrow">Remove</th>
       </tr>
     </thead>
     <tbody>
-      <%= form.fields_for :parameters do |fields| %>
+      <%# The id is rendered inside a cell; a hidden input directly in <tbody> is invalid HTML. %>
+      <%= form.fields_for :parameters, include_id: false do |fields| %>
         <tr>
-          <td><%= fields.text_field :name_en, maxlength: 100, "aria-label": "Parameter name (English)" %></td>
+          <td>
+            <%= fields.hidden_field :id if fields.object.persisted? %>
+            <%= fields.text_field :name_en, maxlength: 100, "aria-label": "Parameter name (English)" %>
+          </td>
           <td><%= fields.text_field :name_sk, maxlength: 100, "aria-label": "Parameter name (Slovak)" %></td>
           <td><%= fields.number_field :position, min: 0, "aria-label": "Position" %></td>
           <td>

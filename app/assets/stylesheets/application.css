@@ -382,6 +382,25 @@ button.danger {
   font: inherit;
 }
 
+.parameter-rows {
+  table-layout: fixed;
+}
+
+.parameter-rows th.narrow {
+  width: 6rem;
+}
+
+.parameter-rows th,
+.parameter-rows td {
+  padding-left: 0;
+}
+
+.parameter-rows input[type="text"],
+.parameter-rows input[type="number"] {
+  width: 100%;
+  min-width: 0;
+}
+
 .admin-form .hint {
   color: var(--muted);
   font-size: 0.9rem;
