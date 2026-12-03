@@ -43,6 +43,62 @@ class CheckoutTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Your cart is empty."
   end
 
+  test "guest order is not linked to any account" do
+    post cart_items_path, params: { product_id: products(:guitar).id }
+    post orders_path, params: @order_params
+
+    assert_nil Order.last.user
+  end
+
+  test "logged-in customer gets the form prefilled and the order in their history" do
+    log_in_as users(:peter)
+    post cart_items_path, params: { product_id: products(:guitar).id }
+
+    get new_order_path
+    assert_select "input[name='order[customer_name]'][value='Peter Kováč']"
+    assert_select "input[name='order[email]'][value='peter@example.com']"
+
+    post orders_path, params: @order_params
+    order = Order.last
+    assert_equal users(:peter), order.user
+
+    get orders_path
+    assert_response :success
+    assert_select "td", text: order.number
+  end
+
+  test "order history shows only the customer's own orders" do
+    log_in_as users(:peter)
+    post cart_items_path, params: { product_id: products(:guitar).id }
+    post orders_path, params: @order_params
+    order = Order.last
+    delete session_path
+
+    log_in_as users(:jana)
+    get orders_path
+
+    assert_response :success
+    assert_select "td", text: order.number, count: 0
+    assert_select "p", text: "You have not placed any orders yet."
+  end
+
+  test "order history requires login" do
+    get orders_path
+
+    assert_redirected_to new_session_path
+  end
+
+  test "the owner of an order cannot be set through the form" do
+    post cart_items_path, params: { product_id: products(:guitar).id }
+
+    post orders_path, params: { order: @order_params[:order].merge(user_id: users(:jana).id, status: "shipped", total_cents: 1) }
+
+    order = Order.last
+    assert_nil order.user
+    assert order.received?
+    assert_equal 27900, order.total_cents
+  end
+
   test "checkout is not available with an empty cart" do
     get new_order_path
     assert_redirected_to cart_path

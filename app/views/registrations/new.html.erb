@@ -1,0 +1,35 @@
+<h1>Register</h1>
+
+<%= form_with model: @user, url: registration_path, class: "checkout-form" do |form| %>
+  <% if @user.errors.any? %>
+    <div id="error_explanation">
+      <p>The account could not be created:</p>
+      <ul>
+        <% @user.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <p>
+    <%= form.label :name, "Full name" %><br>
+    <%= form.text_field :name, required: true, maxlength: 100, autocomplete: "name" %>
+  </p>
+  <p>
+    <%= form.label :email, "E-mail" %><br>
+    <%= form.email_field :email, required: true, autocomplete: "username" %>
+  </p>
+  <p>
+    <%= form.label :password, "Password (at least 8 characters)" %><br>
+    <%= form.password_field :password, required: true, minlength: 8, autocomplete: "new-password" %>
+  </p>
+  <p>
+    <%= form.label :password_confirmation, "Password again" %><br>
+    <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
+  </p>
+
+  <%= form.submit "Create account" %>
+<% end %>
+
+<p>Already registered? <%= link_to "Log in", new_session_path %></p>

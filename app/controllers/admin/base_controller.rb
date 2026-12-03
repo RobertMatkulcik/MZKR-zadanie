@@ -7,12 +7,11 @@ module Admin
 
     private
       def require_admin
-        if admin_signed_in?
-          # Sliding expiration: every request extends the session.
-          session[:admin_seen_at] = Time.current.to_i
-        else
-          session.delete(:admin_seen_at)
-          redirect_to new_admin_session_path, alert: "Please log in to continue."
+        if !signed_in?
+          redirect_to new_session_path, alert: "Please log in to continue."
+        elsif !current_user.admin?
+          # Do not reveal to customers that the back office exists.
+          raise ActionController::RoutingError, "Not Found"
         end
       end
   end

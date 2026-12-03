@@ -14,16 +14,38 @@ module Admin
       })
     end
 
-    test "requires a logged-in administrator" do
+    test "requires a logged-in user" do
       get admin_orders_path
-      assert_redirected_to new_admin_session_path
+      assert_redirected_to new_session_path
 
       get admin_order_path(@order)
-      assert_redirected_to new_admin_session_path
+      assert_redirected_to new_session_path
 
       patch cancel_admin_order_path(@order)
-      assert_redirected_to new_admin_session_path
+      assert_redirected_to new_session_path
       assert @order.reload.received?
+    end
+
+    test "is hidden from customers" do
+      log_in_as users(:jana)
+
+      get admin_orders_path
+      assert_response :not_found
+
+      get admin_order_path(@order)
+      assert_response :not_found
+
+      patch cancel_admin_order_path(@order)
+      assert_response :not_found
+      assert @order.reload.received?
+    end
+
+    test "pages are not cacheable" do
+      log_in_as_admin
+
+      get admin_orders_path
+
+      assert_equal "no-store", response.headers["Cache-Control"]
     end
 
     test "lists orders and shows a detail" do

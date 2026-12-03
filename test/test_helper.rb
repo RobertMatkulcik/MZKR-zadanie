@@ -16,8 +16,12 @@ end
 
 module ActionDispatch
   class IntegrationTest
+    def log_in_as(user, password: "secret12345")
+      post session_path, params: { email: user.email, password: password }
+    end
+
     def log_in_as_admin
-      post admin_session_path, params: { name: "admin", password: "admin" }
+      log_in_as users(:admin)
     end
   end
 end

@@ -93,6 +93,10 @@ h2 {
   text-decoration: underline;
 }
 
+.site-header .user-name {
+  color: #9fb3c8;
+}
+
 .site-header .cart-link {
   font-weight: 600;
 }

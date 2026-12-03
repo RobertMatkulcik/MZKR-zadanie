@@ -9,5 +9,5 @@ Rails.application.config.filter_parameters += [
 
 # Personal data entered at checkout must not end up in the logs either.
 Rails.application.config.filter_parameters += [
-  :customer_name, :phone, :street, :city, :postal_code, :note
+  :name, :customer_name, :phone, :street, :city, :postal_code, :note
 ]
