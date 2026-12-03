@@ -1,8 +1,8 @@
 # E-shop
 
-Jednoduchý e-shop v Ruby on Rails 8.1 (Ruby 3.4, SQLite). Zákazník si prezrie
-produkty, vloží ich do košíka a odošle objednávku; obchodník vidí objednávky
-v administrácii.
+Jednoduchý e-shop s hudobnými nástrojmi v Ruby on Rails 8.1 (Ruby 3.4,
+PostgreSQL 17). Zákazník si prezrie produkty podľa kategórií, vloží ich do
+košíka a odošle objednávku; obchodník vidí objednávky v administrácii.
 
 ## Ako projekt spustiť
 
@@ -12,8 +12,10 @@ Jediný predpoklad je Docker s Docker Compose.
 docker compose up --build
 ```
 
-Aplikácia beží na <http://localhost:3000>. Pri prvom štarte sa automaticky
-vytvorí databáza, spustia sa migrácie a nahrajú sa vzorové produkty.
+Spustí sa aplikácia aj databáza PostgreSQL. Aplikácia beží na
+<http://localhost:3000>. Pri prvom štarte sa automaticky vytvorí databáza,
+spustia sa migrácie a seeder nahrá kategórie a produkty, takže aj čistá
+inštancia má naplnený katalóg.
 
 | Čo | Kde |
 | --- | --- |
@@ -21,11 +23,13 @@ vytvorí databáza, spustia sa migrácie a nahrajú sa vzorové produkty.
 | Administrácia objednávok | <http://localhost:3000/admin> (meno `admin`, heslo `admin`) |
 
 Nastaviteľné cez premenné prostredia: `PORT` (predvolene 3000), `ADMIN_USER`,
-`ADMIN_PASSWORD`. Na Linuxe s iným UID ako 1000 spustite
-`UID=$(id -u) GID=$(id -g) docker compose up --build`, aby súbory databázy
-patrili vášmu používateľovi.
+`ADMIN_PASSWORD`.
 
-Čistý štart (zmazanie dát): `docker compose run --rm web bin/rails db:reset`.
+Čistý štart (zmazanie dát vrátane databázy): `docker compose down -v`.
+
+Opätovné nahratie katalógu: `docker compose run --rm web bin/rails db:seed`.
+Seeder je idempotentný – nevytvára duplicity a neprepisuje stav skladu
+existujúcich produktov.
 
 ## Kontrola projektu
 
@@ -40,7 +44,8 @@ Samotné testy: `docker compose run --rm web bin/rails test`.
 
 ## Čo aplikácia vie
 
-- **Katalóg** – zoznam produktov a detail s cenou a dostupnosťou.
+- **Katalóg** – kategórie, zoznam produktov a detail so značkou, cenou
+  a dostupnosťou.
 - **Košík** – pridanie, zmena množstva, odobratie; množstvo je obmedzené skladom.
 - **Objednávka** – formulár s doručovacími údajmi, validácie, potvrdzovacia
   stránka s číslom objednávky.
@@ -68,7 +73,10 @@ Samotné testy: `docker compose run --rm web bin/rails test`.
   zaokrúhľovacie chyby.
 - Položka objednávky si ukladá kópiu názvu a ceny produktu. Neskoršia zmena
   katalógu tak nemení už vytvorené objednávky.
-- Produkt, ktorý už bol objednaný, sa nedá zmazať.
+- Produkt, ktorý už bol objednaný, sa nedá zmazať; rovnako kategória, ktorá
+  má produkty.
+- Každý produkt patrí práve do jednej kategórie; kategórie sú jednoúrovňové
+  a v URL vystupujú pod čitateľným slugom (`/categories/electric-guitars`).
 - Košík je v session (cookie) a obsahuje len `id` produktov a množstvá; ceny
   a názvy sa vždy čítajú z databázy. Netreba tak tabuľku košíkov ani upratovanie
   opustených košíkov; nevýhodou je, že košík sa neprenáša medzi zariadeniami.
@@ -76,9 +84,11 @@ Samotné testy: `docker compose run --rm web bin/rails test`.
 **Sklad a súbežnosť**
 
 - Sklad sa rezervuje až odoslaním objednávky, nie vložením do košíka.
-- Vytvorenie objednávky beží v jednej transakcii: sklad sa overí voči
-  aktuálnym dátam, objednávka sa uloží a sklad sa zníži. Poslednou poistkou je
-  `CHECK` obmedzenie v databáze (`stock >= 0`).
+- Vytvorenie objednávky beží v jednej transakcii: riadky produktov sa zamknú
+  (`SELECT ... FOR UPDATE`), sklad sa overí voči aktuálnym dátam, objednávka sa
+  uloží a sklad sa zníži. Dvaja zákazníci tak nemôžu kúpiť ten istý posledný
+  kus. Produkty sa zamykajú vždy v rovnakom poradí, aby nevznikol deadlock.
+  Poslednou poistkou je `CHECK` obmedzenie v databáze (`stock >= 0`).
 - Pri nedostatku tovaru sa objednávka odmietne celá, čiastočné objednávky
   nevznikajú.
 
@@ -87,16 +97,19 @@ Samotné testy: `docker compose run --rm web bin/rails test`.
 - Chránená je cez HTTP Basic prihlásenie, údaje sa berú z premenných prostredia.
   Predvolené `admin` / `admin` platí len pre lokálny vývoj a testy; mimo nich
   aplikácia bez nastaveného `ADMIN_PASSWORD` nenaštartuje.
-- Správa produktov cez UI nie je súčasťou; produkty sa plnia cez `db/seeds.rb`.
+- Správa katalógu cez UI nie je súčasťou; kategórie a produkty sa plnia cez
+  seeder (`db/seeds.rb`).
 
 **Technické**
 
-- SQLite stačí pre rozsah zadania a nevyžaduje ďalšiu službu; prechod na
-  PostgreSQL je zmena v `config/database.yml` a `Gemfile`.
+- Databáza je PostgreSQL, beží ako samostatná služba v Docker Compose.
+  Prístupové údaje sa berú z premenných prostredia (`DB_HOST`, `DB_USER`,
+  `DB_PASSWORD`); hodnoty v `compose.yaml` sú určené len na lokálny beh.
 - Rozhranie je čisté HTML renderované na serveri, bez JavaScriptu, v angličtine.
 - Docker image je určený na vývoj a kontrolu zadania, nie na produkčné nasadenie.
 
 ## Čo by nasledovalo
 
-Správa produktov v administrácii, potvrdzovacie e-maily, stránkovanie katalógu,
+Správa katalógu v administrácii, vyhľadávanie a filtrovanie, obrázky produktov,
+potvrdzovacie e-maily, stránkovanie katalógu,
 spôsoby dopravy a platby, DPH, používateľské účty s históriou objednávok.
