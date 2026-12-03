@@ -3,7 +3,7 @@
 FROM ruby:3.4.13-slim
 
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential curl git libsqlite3-dev libyaml-dev pkg-config && \
+    apt-get install --no-install-recommends -y build-essential curl git libpq-dev libyaml-dev pkg-config && \
     rm -rf /var/lib/apt/lists/*
 
 ENV HOME=/tmp \
