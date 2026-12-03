@@ -1,0 +1,17 @@
+mug:
+  name: Ceramic Mug
+  description: Hand-glazed 350 ml mug.
+  price_cents: 1290
+  stock: 10
+
+pins:
+  name: Enamel Pin Set
+  description: Set of three enamel pins.
+  price_cents: 650
+  stock: 2
+
+beanie:
+  name: Merino Beanie
+  description: Warm beanie made of merino wool.
+  price_cents: 2490
+  stock: 0
