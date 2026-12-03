@@ -1,0 +1,43 @@
+<%= form_with model: [ :admin, coupon ], class: "admin-form" do |form| %>
+  <%= render "admin/shared/errors", record: coupon %>
+
+  <p>
+    <%= form.label :code %><br>
+    <%= form.text_field :code, required: true, maxlength: 30, placeholder: "WELCOME10" %>
+    <span class="hint">3-30 characters: letters, digits, "-" and "_". Not case sensitive.</span>
+  </p>
+  <p>
+    <%= form.label :kind, "Type of discount" %><br>
+    <%= form.select :kind, [ [ "Percentage", "percent" ], [ "Fixed amount", "fixed" ] ] %>
+  </p>
+  <p>
+    <%= form.label :percent_off, "Percent off (for a percentage coupon)" %><br>
+    <%= form.number_field :percent_off, min: 1, max: 100 %>
+  </p>
+  <p>
+    <%= form.label :amount_off, "Amount off in EUR (for a fixed amount coupon)" %><br>
+    <%= form.text_field :amount_off, inputmode: "decimal", placeholder: "20.00" %>
+    <span class="hint">Converted to the currency of the order. Never more than the price of the eligible items.</span>
+  </p>
+  <p>
+    <%= form.label :valid_from, "Valid from (optional)" %><br>
+    <%= form.date_field :valid_from %>
+  </p>
+  <p>
+    <%= form.label :valid_until, "Valid until, inclusive (optional)" %><br>
+    <%= form.date_field :valid_until %>
+  </p>
+  <p>
+    <%= form.check_box :applies_to_sale_items %>
+    <%= form.label :applies_to_sale_items, "Also applies to products that are on sale" %>
+  </p>
+  <p>
+    <%= form.check_box :active %>
+    <%= form.label :active, "Active" %>
+  </p>
+
+  <p class="actions">
+    <%= form.submit "Save coupon" %>
+    <%= link_to "Back to coupons", admin_coupons_path %>
+  </p>
+<% end %>

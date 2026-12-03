@@ -21,7 +21,7 @@
   </table>
 <% end %>
 
-<p class="price"><%= price(@product.price_cents) %></p>
+<p class="price"><%= product_price(@product) %></p>
 <p><%= render "products/availability", product: @product %></p>
 
 <%= render "products/add_to_cart", product: @product, with_quantity: true %>

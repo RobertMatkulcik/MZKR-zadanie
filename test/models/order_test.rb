@@ -196,6 +196,52 @@ class OrderTest < ActiveSupport::TestCase
     assert_equal 10, products(:guitar).reload.stock
   end
 
+  test "applies a coupon and stores the code and the discount" do
+    @cart.add(products(:guitar), 1)
+    @cart.add(products(:tuner), 1)
+
+    order = Order.place(cart: @cart, attributes: @attributes, coupon: coupons(:welcome))
+
+    assert order.persisted?
+    assert_equal "WELCOME10", order.coupon_code
+    assert_equal 27900 + 7900, order.subtotal_cents
+    # 10 % of the guitar only; the tuner is on sale.
+    assert_equal 2790, order.discount_cents
+    assert_equal 33010, order.total_cents
+  end
+
+  test "an order uses the sale price of a product" do
+    @cart.add(products(:tuner), 2)
+
+    order = Order.place(cart: @cart, attributes: @attributes)
+
+    assert_equal 7900, order.order_items.first.unit_price_cents
+    assert_equal 15800, order.total_cents
+  end
+
+  test "is rejected when the coupon stopped being usable in the meantime" do
+    @cart.add(products(:guitar), 1)
+    coupon = coupons(:welcome)
+    Coupon.find(coupon.id).update!(active: false)
+
+    order = Order.place(cart: @cart, attributes: @attributes, coupon: coupon)
+
+    assert_not order.persisted?
+    assert_includes order.errors[:base], "Coupon WELCOME10 is no longer valid. Remove it from the cart to continue."
+    assert_equal 10, products(:guitar).reload.stock
+  end
+
+  test "keeps the discount when the coupon is changed or deleted later" do
+    @cart.add(products(:guitar), 1)
+    order = Order.place(cart: @cart, attributes: @attributes, coupon: coupons(:welcome))
+
+    coupons(:welcome).destroy!
+
+    assert_equal "WELCOME10", order.reload.coupon_code
+    assert_equal 2790, order.discount_cents
+    assert_equal 25110, order.total_cents
+  end
+
   test "formats the order number" do
     order = Order.new(id: 42)
 

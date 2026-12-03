@@ -13,7 +13,7 @@
       <tr>
         <td><%= link_to product.full_name, product %></td>
         <td><%= link_to product.category.name, product.category %></td>
-        <td><%= price(product.price_cents) %></td>
+        <td><%= product_price(product) %></td>
         <td><%= render "products/availability", product: product %></td>
         <td><%= render "products/add_to_cart", product: product %></td>
       </tr>

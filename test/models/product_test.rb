@@ -28,6 +28,49 @@ class ProductTest < ActiveSupport::TestCase
     assert_equal "Thing", Product.new(name: "Thing").full_name
   end
 
+  test "sale price replaces the regular price" do
+    assert products(:tuner).on_sale?
+    assert_equal 7900, products(:tuner).current_price_cents
+    assert_not products(:guitar).on_sale?
+    assert_equal 27900, products(:guitar).current_price_cents
+  end
+
+  test "sale price must be lower than the price" do
+    product = products(:guitar)
+
+    product.sale_price = "279"
+    assert_not product.valid?
+    assert product.errors[:sale_price].any?
+
+    product.sale_price = "abc"
+    assert_not product.valid?
+    assert_includes product.errors[:sale_price], "is invalid"
+
+    product.sale_price = "249,90"
+    assert product.valid?
+    assert_equal 24990, product.sale_price_cents
+  end
+
+  test "an empty sale price ends the sale" do
+    product = products(:tuner)
+
+    product.update!(sale_price: "")
+
+    assert_not product.reload.on_sale?
+  end
+
+  test "price accepts a decimal comma and rejects nonsense" do
+    product = products(:guitar)
+
+    product.price = "299,5"
+    assert_equal 29950, product.price_cents
+
+    product.price = "12.345"
+    assert_not product.valid?
+    assert_equal 29950, product.price_cents
+    assert_equal "12.345", product.price
+  end
+
   test "in_stock? reflects the stock level" do
     assert products(:guitar).in_stock?
     assert_not products(:amp).in_stock?

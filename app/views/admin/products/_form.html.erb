@@ -27,6 +27,11 @@
     <span class="hint">Other currencies are calculated from this price.</span>
   </p>
   <p>
+    <%= form.label :sale_price, "Sale price in EUR (optional)" %><br>
+    <%= form.text_field :sale_price, inputmode: "decimal", placeholder: "249.90" %>
+    <span class="hint">Leave empty when the product is not on sale. Must be lower than the price.</span>
+  </p>
+  <p>
     <%= form.label :stock, "Stock (pcs)" %><br>
     <%= form.number_field :stock, required: true, min: 0 %>
   </p>

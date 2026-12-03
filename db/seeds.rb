@@ -43,7 +43,7 @@ CATALOGUE = [
       { brand: "Fender", name: "CD-60S", price_cents: 19_900, stock: 9,
         description: [ "Dreadnought with a solid spruce top and easy-to-play neck.", "Dreadnought s masívnou smrekovou doskou a pohodlným krkom." ],
         values: { strings: "6", frets: "20", scale: "643 mm" } },
-      { brand: "Cort", name: "AD810", price_cents: 12_900, stock: 12,
+      { brand: "Cort", name: "AD810", price_cents: 12_900, sale_price_cents: 10_900, stock: 12,
         description: [ "Affordable acoustic guitar with a balanced, open sound.", "Cenovo dostupná akustická gitara s vyváženým zvukom." ],
         values: { strings: "6", frets: "20", scale: "643 mm" } },
       { brand: "Yamaha", name: "C40", price_cents: 11_900, stock: 20,
@@ -80,7 +80,7 @@ CATALOGUE = [
       { brand: "Yamaha", name: "P-45", price_cents: 39_900, stock: 6,
         description: [ "Compact digital piano with weighted keys.", "Kompaktné digitálne piáno s váženou klaviatúrou." ],
         values: { keys: "88", polyphony: "64" } },
-      { brand: "Casio", name: "CT-S300", price_cents: 16_900, stock: 10,
+      { brand: "Casio", name: "CT-S300", price_cents: 16_900, sale_price_cents: 14_900, stock: 10,
         description: [ "Portable keyboard with touch-sensitive keys and 400 tones.", "Prenosný keyboard s dynamickou klaviatúrou a 400 zvukmi." ],
         values: { keys: "61", polyphony: "48" } },
       { brand: "Roland", name: "FP-30X", price_cents: 69_900, stock: 2,
@@ -121,7 +121,7 @@ CATALOGUE = [
       { brand: "Focusrite", name: "Scarlett 2i2 4th Gen", price_cents: 18_900, stock: 9,
         description: [ "Audio interface with two inputs and two outputs.", "Zvuková karta s dvoma vstupmi a dvoma výstupmi." ],
         values: { connection: "USB-C" } },
-      { brand: "Shure", name: "SM58", price_cents: 10_900, stock: 18,
+      { brand: "Shure", name: "SM58", price_cents: 10_900, sale_price_cents: 9_900, stock: 18,
         description: [ "Dynamic vocal microphone, a stage standard for decades.", "Dynamický spevový mikrofón, desaťročia overený štandard na pódiách." ],
         values: { connection: "XLR" } },
       { brand: "Audio-Technica", name: "ATH-M50x", price_cents: 14_900, stock: 7,
@@ -177,6 +177,7 @@ CATALOGUE.each do |entry|
     product.update!(
       category: category,
       price_cents: attributes[:price_cents],
+      sale_price_cents: attributes[:sale_price_cents],
       description_en: description_en,
       description_sk: description_sk
     )
@@ -185,6 +186,17 @@ CATALOGUE.each do |entry|
       product.product_parameters.find_or_initialize_by(category_parameter: parameters.fetch(key)).update!(value: value)
     end
   end
+end
+
+# Sample coupons: a percentage one, a fixed one that also works on sale items
+# and an expired one. Existing coupons are left as they are.
+[
+  { code: "WELCOME10", kind: :percent, percent_off: 10 },
+  { code: "MUSIC20", kind: :fixed, amount_off_cents: 2_000, applies_to_sale_items: true,
+    valid_from: Date.new(2026, 1, 1), valid_until: Date.new(2027, 12, 31) },
+  { code: "SUMMER2025", kind: :percent, percent_off: 15, valid_from: Date.new(2025, 6, 1), valid_until: Date.new(2025, 8, 31) }
+].each do |attributes|
+  Coupon.find_or_create_by!(code: attributes[:code]) { |coupon| coupon.assign_attributes(attributes) }
 end
 
 # Administrator account. Credentials come from the environment; the defaults
@@ -206,4 +218,5 @@ if Rails.env.local?
 end
 
 puts "Seeded #{Category.count} categories, #{CategoryParameter.count} parameters, #{Product.count} products, " \
+     "#{Coupon.count} coupons, " \
      "#{Customer.count} customers and #{AdminUser.count} administrators."

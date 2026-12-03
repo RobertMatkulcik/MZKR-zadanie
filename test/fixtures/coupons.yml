@@ -1,0 +1,28 @@
+welcome:
+  code: WELCOME10
+  kind: 0
+  percent_off: 10
+
+fixed:
+  code: MUSIC20
+  kind: 1
+  amount_off_cents: 2000
+  applies_to_sale_items: true
+
+expired:
+  code: OLD15
+  kind: 0
+  percent_off: 15
+  valid_until: 2025-08-31
+
+future:
+  code: NEXT5
+  kind: 0
+  percent_off: 5
+  valid_from: 2099-01-01
+
+inactive:
+  code: OFF50
+  kind: 0
+  percent_off: 50
+  active: false

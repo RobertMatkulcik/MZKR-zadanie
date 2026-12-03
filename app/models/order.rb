@@ -31,13 +31,18 @@ class Order < ApplicationRecord
   validates :total_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :order_items, presence: { message: :empty }
   validates :currency, inclusion: { in: ->(_) { Currency.settings.keys } }
+  validates :discount_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validate :items_must_be_in_stock, on: :create
+  validate :coupon_must_be_usable, on: :create, if: -> { coupon_code.present? }
+
+  # The coupon being applied while the order is placed (see Order.place).
+  attr_accessor :applied_coupon
 
   # Turns the cart into an order. Everything happens in a single transaction:
   # product rows are locked (SELECT ... FOR UPDATE), stock is verified against
   # fresh data, the order is saved and the stock is decreased. If anything
   # fails, nothing is written and the returned order carries the errors.
-  def self.place(cart:, attributes:, customer: nil, currency: Currency.base)
+  def self.place(cart:, attributes:, customer: nil, currency: Currency.base, coupon: nil)
     order = new(attributes)
     order.customer = customer
     order.currency = currency.code
@@ -56,12 +61,20 @@ class Order < ApplicationRecord
         order.order_items.build(
           product: product,
           product_name: product.full_name,
-          unit_price_cents: currency.convert(product.price_cents),
+          unit_price_cents: currency.convert(product.current_price_cents),
           quantity: item.quantity
         )
       end
 
-      order.total_cents = order.order_items.sum(&:total_cents)
+      # The coupon is read again inside the transaction: it is applied only
+      # if it is still usable at the moment the order is placed.
+      if coupon
+        order.applied_coupon = Coupon.find_by(id: coupon.id)
+        order.coupon_code = coupon.code
+        order.discount_cents = order.applied_coupon&.usable? ? order.applied_coupon.discount_for(order.order_items, currency) : 0
+      end
+
+      order.total_cents = order.subtotal_cents - order.discount_cents
 
       raise ActiveRecord::Rollback unless order.save
 
@@ -96,6 +109,11 @@ class Order < ApplicationRecord
     end
   end
 
+  # Sum of the items before the coupon discount.
+  def subtotal_cents
+    order_items.sum(&:total_cents)
+  end
+
   def currency_object
     # Amounts on the order are final; only the unit and formatting are needed.
     Currency.find(currency) || Currency.base
@@ -111,6 +129,10 @@ class Order < ApplicationRecord
   end
 
   private
+    def coupon_must_be_usable
+      errors.add(:base, :coupon_invalid, code: coupon_code) unless applied_coupon&.usable?
+    end
+
     def items_must_be_in_stock
       order_items.each do |item|
         next if item.product.nil? || item.quantity.to_i <= item.product.stock

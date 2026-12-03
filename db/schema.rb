@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_124500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_124500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["category_id"], name: "index_category_parameters_on_category_id"
+  end
+
+  create_table "coupons", force: :cascade do |t|
+    t.string "code", null: false
+    t.integer "kind", default: 0, null: false
+    t.integer "percent_off"
+    t.integer "amount_off_cents"
+    t.date "valid_from"
+    t.date "valid_until"
+    t.boolean "applies_to_sale_items", default: false, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_coupons_on_code", unique: true
+    t.check_constraint "amount_off_cents IS NULL OR amount_off_cents > 0", name: "coupons_amount_off_positive"
+    t.check_constraint "percent_off IS NULL OR percent_off >= 1 AND percent_off <= 100", name: "coupons_percent_off_range"
   end
 
   create_table "customers", force: :cascade do |t|
@@ -92,8 +108,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_124500) do
     t.bigint "customer_id"
     t.string "currency", default: "EUR", null: false
     t.decimal "exchange_rate", precision: 12, scale: 6, default: "1.0", null: false
+    t.string "coupon_code"
+    t.integer "discount_cents", default: 0, null: false
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["token"], name: "index_orders_on_token", unique: true
+    t.check_constraint "discount_cents >= 0", name: "orders_discount_non_negative"
   end
 
   create_table "product_parameters", force: :cascade do |t|
@@ -117,8 +136,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_124500) do
     t.bigint "category_id", null: false
     t.string "brand"
     t.text "description_sk"
+    t.integer "sale_price_cents"
     t.index ["category_id"], name: "index_products_on_category_id"
     t.check_constraint "price_cents >= 0", name: "products_price_cents_non_negative"
+    t.check_constraint "sale_price_cents IS NULL OR sale_price_cents >= 0 AND sale_price_cents < price_cents", name: "products_sale_price_below_price"
     t.check_constraint "stock >= 0", name: "products_stock_non_negative"
   end
 

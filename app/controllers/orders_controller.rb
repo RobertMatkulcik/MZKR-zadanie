@@ -16,10 +16,11 @@ class OrdersController < ApplicationController
   end
 
   def create
-    @order = Order.place(cart: current_cart, attributes: order_params, customer: current_customer, currency: current_currency)
+    @order = Order.place(cart: current_cart, attributes: order_params, customer: current_customer, currency: current_currency, coupon: current_coupon)
 
     if @order.persisted?
       current_cart.clear
+      session.delete(:coupon_code)
       redirect_to @order, notice: t("flash.order_received")
     else
       render :new, status: :unprocessable_content

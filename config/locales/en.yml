@@ -16,6 +16,7 @@ en:
     availability: Availability
     in_stock: "In stock (%{count} pcs)"
     sold_out: Sold out
+    sale: Sale
     add_to_cart: Add to cart
     quantity: Quantity
     products: Products
@@ -31,6 +32,13 @@ en:
     remove: Remove
     continue: Continue shopping
     checkout: Proceed to checkout
+    subtotal: Subtotal
+    discount: "Coupon %{code} (%{value})"
+    coupon_code: Coupon code
+    coupon_apply: Apply
+    coupon_applied: "Coupon %{code} is applied."
+    coupon_remove: Remove coupon
+    coupon_no_effect: It does not apply to any product in your cart.
   checkout:
     title: Checkout
     summary: Order summary
@@ -53,6 +61,7 @@ en:
     number: Number
     placed_on: Placed on
     status: Status
+    coupon: "Coupon %{code}"
     note: Note
     statuses:
       received: Received
@@ -74,6 +83,9 @@ en:
     cart_added: "%{name} was added to your cart."
     cart_limited: "Only %{count} pcs of %{name} are available."
     cart_updated: Your cart was updated.
+    coupon_applied: "Coupon %{code} was applied."
+    coupon_invalid: This coupon code is not valid.
+    coupon_removed: The coupon was removed.
     cart_removed: "%{name} was removed from your cart."
     order_received: Thank you, your order has been received.
     too_many_orders: Too many orders. Please try again later.
@@ -91,6 +103,7 @@ en:
             base:
               insufficient_stock: "Only %{count} pcs of %{name} are available."
               sold_out: "%{name} is sold out."
+              coupon_invalid: "Coupon %{code} is no longer valid. Remove it from the cart to continue."
             postal_code:
               invalid_postal_code: must have 5 digits, e.g. 811 01
             phone:

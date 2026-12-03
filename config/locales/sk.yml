@@ -16,6 +16,7 @@ sk:
     availability: Dostupnosť
     in_stock: "Skladom (%{count} ks)"
     sold_out: Vypredané
+    sale: Zľava
     add_to_cart: Do košíka
     quantity: Množstvo
     products: Produkty
@@ -31,6 +32,13 @@ sk:
     remove: Odobrať
     continue: Pokračovať v nákupe
     checkout: Pokračovať k objednávke
+    subtotal: Medzisúčet
+    discount: "Kupón %{code} (%{value})"
+    coupon_code: Zľavový kód
+    coupon_apply: Použiť
+    coupon_applied: "Kupón %{code} je použitý."
+    coupon_remove: Odstrániť kupón
+    coupon_no_effect: Nevzťahuje sa na žiadny produkt vo vašom košíku.
   checkout:
     title: Objednávka
     summary: Zhrnutie objednávky
@@ -53,6 +61,7 @@ sk:
     number: Číslo
     placed_on: Vytvorená
     status: Stav
+    coupon: "Kupón %{code}"
     note: Poznámka
     statuses:
       received: Prijatá
@@ -74,6 +83,9 @@ sk:
     cart_added: "%{name} bol pridaný do košíka."
     cart_limited: "Z produktu %{name} je dostupných len %{count} ks."
     cart_updated: Košík bol upravený.
+    coupon_applied: "Kupón %{code} bol použitý."
+    coupon_invalid: Tento zľavový kód nie je platný.
+    coupon_removed: Kupón bol odstránený.
     cart_removed: "%{name} bol odobraný z košíka."
     order_received: Ďakujeme, vaša objednávka bola prijatá.
     too_many_orders: Príliš veľa objednávok. Skúste to neskôr.
@@ -106,6 +118,7 @@ sk:
             base:
               insufficient_stock: "Z produktu %{name} je dostupných len %{count} ks."
               sold_out: "%{name} je vypredaný."
+              coupon_invalid: "Kupón %{code} už nie je platný. Pre pokračovanie ho odstráňte z košíka."
             postal_code:
               invalid_postal_code: musí mať 5 číslic, napr. 811 01
             phone:

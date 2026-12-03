@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   resources :categories, only: :show, param: :slug
 
   resource :cart, only: :show
+  resource :coupon, only: %i[create destroy]
   resources :cart_items, only: %i[create update destroy], param: :product_id
 
   resources :orders, only: %i[index new create show], param: :token
@@ -23,6 +24,7 @@ Rails.application.routes.draw do
 
     resources :categories, except: :show, param: :slug
     resources :products, except: :show
+    resources :coupons, except: :show
     resource :settings, only: :update
     resources :exchange_rates, only: %i[index update], param: :currency do
       post :refresh, on: :collection

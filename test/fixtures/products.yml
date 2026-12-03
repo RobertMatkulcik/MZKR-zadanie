@@ -22,3 +22,12 @@ amp:
   description_en: Guitar combo amplifier.
   price_cents: 24900
   stock: 0
+
+tuner:
+  category: accessories
+  brand: Boss
+  name: TU-3 Tuner
+  description_en: Pedal tuner.
+  price_cents: 9900
+  sale_price_cents: 7900
+  stock: 5

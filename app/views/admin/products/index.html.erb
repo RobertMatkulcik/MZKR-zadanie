@@ -9,6 +9,7 @@
       <th>Product</th>
       <th>Category</th>
       <th>Price (EUR)</th>
+      <th>Sale price</th>
       <th>Stock</th>
       <th></th>
       <th></th>
@@ -20,6 +21,7 @@
         <td><%= link_to product.full_name, edit_admin_product_path(product) %></td>
         <td><%= product.category.name_en %></td>
         <td><%= Currency.base.format(product.price_cents) %></td>
+        <td><%= product.on_sale? ? Currency.base.format(product.sale_price_cents) : "–" %></td>
         <td><%= product.stock %></td>
         <td><%= link_to "Edit", edit_admin_product_path(product) %></td>
         <td><%= button_to "Delete", admin_product_path(product), method: :delete, class: "danger" %></td>

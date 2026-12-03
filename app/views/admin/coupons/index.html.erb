@@ -1,0 +1,47 @@
+<div class="toolbar">
+  <h1>Coupons</h1>
+  <%= link_to "New coupon", new_admin_coupon_path, class: "button" %>
+</div>
+
+<% if @coupons.empty? %>
+  <p class="hint">There are no coupons yet.</p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Discount</th>
+        <th>Valid from</th>
+        <th>Valid until</th>
+        <th>Sale items</th>
+        <th>State</th>
+        <th></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @coupons.each do |coupon| %>
+        <tr>
+          <td><%= link_to coupon.code, edit_admin_coupon_path(coupon) %></td>
+          <td><%= coupon.description %></td>
+          <td><%= coupon.valid_from ? l(coupon.valid_from) : "–" %></td>
+          <td><%= coupon.valid_until ? l(coupon.valid_until) : "–" %></td>
+          <td><%= coupon.applies_to_sale_items? ? "Included" : "Excluded" %></td>
+          <td>
+            <% if coupon.usable? %>
+              <span class="stock stock-in">Usable</span>
+            <% elsif !coupon.active? %>
+              <span class="stock stock-out">Inactive</span>
+            <% elsif coupon.valid_from && coupon.valid_from > Date.current %>
+              <span class="stock">Not yet valid</span>
+            <% else %>
+              <span class="stock stock-out">Expired</span>
+            <% end %>
+          </td>
+          <td><%= link_to "Edit", edit_admin_coupon_path(coupon) %></td>
+          <td><%= button_to "Delete", admin_coupon_path(coupon), method: :delete, class: "danger" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

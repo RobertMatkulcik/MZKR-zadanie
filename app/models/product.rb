@@ -1,5 +1,6 @@
 class Product < ApplicationRecord
   include Translatable
+  include MoneyAttributes
 
   translates :description
 
@@ -10,11 +11,14 @@ class Product < ApplicationRecord
   has_many :order_items, dependent: :restrict_with_error
   has_many :product_parameters, dependent: :destroy
 
-  PRICE_FORMAT = /\A\d{1,7}(\.\d{1,2})?\z/
+  # Prices in the base currency as decimal strings ("279.90"), for forms.
+  money_attribute :price
+  money_attribute :sale_price, allow_blank: true
 
   validates :name, presence: true, length: { maximum: 150 }
   validates :brand, length: { maximum: 100 }
-  validate :price_must_be_well_formed
+  validates :sale_price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
+  validate :sale_price_must_be_lower_than_price
 
   after_save :sync_parameter_values
   validates :price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
@@ -31,20 +35,13 @@ class Product < ApplicationRecord
     stock.positive?
   end
 
-  # Price in the base currency as a decimal string ("279.90"), for forms.
-  def price
-    return @price_input if @price_input
-
-    format("%.2f", price_cents / 100.0) if price_cents
+  def on_sale?
+    sale_price_cents.present?
   end
 
-  # Accepts "279", "279.9" and "279,90". Anything else leaves the stored
-  # price untouched and makes the record invalid.
-  def price=(value)
-    @price_input = value.to_s.strip
-    normalized = @price_input.tr(",", ".")
-
-    self.price_cents = (BigDecimal(normalized) * 100).to_i if normalized.match?(PRICE_FORMAT)
+  # What the customer pays (in base currency cents): the sale price if set.
+  def current_price_cents
+    sale_price_cents || price_cents
   end
 
   # Values of category parameters keyed by parameter id, e.g. { "3" => "22" }.
@@ -67,10 +64,10 @@ class Product < ApplicationRecord
   end
 
   private
-    def price_must_be_well_formed
-      return if @price_input.nil?
+    def sale_price_must_be_lower_than_price
+      return if sale_price_cents.nil? || price_cents.nil? || sale_price_cents < price_cents
 
-      errors.add(:price, :invalid) unless @price_input.tr(",", ".").match?(PRICE_FORMAT)
+      errors.add(:sale_price, :less_than, count: price)
     end
 
     def sync_parameter_values
