@@ -1,0 +1,6 @@
+/.git
+/.idea
+/log/*
+/tmp/*
+/storage/*
+/config/master.key

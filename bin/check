@@ -1,0 +1,32 @@
+#!/bin/bash -e
+# Full project check, run from the host:
+#   1. bin/ci inside the container (rubocop, bundler-audit, brakeman, tests, seeds)
+#   2. boots the app and verifies it responds over HTTP
+cd "$(dirname "$0")/.."
+
+PORT="${PORT:-3000}"
+export PORT
+
+echo "==> Building image"
+docker compose build --quiet
+
+echo "==> Running bin/ci"
+docker compose run --rm --no-deps web bin/ci
+
+echo "==> Booting the app"
+docker compose up --detach --wait
+
+status=0
+for path in /up / "$@"; do
+  code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}${path}")
+  echo "GET ${path} -> ${code}"
+  [ "$code" = "200" ] || status=1
+done
+
+if [ "$status" = "0" ]; then
+  echo "==> All checks passed"
+else
+  echo "==> HTTP check failed"
+  docker compose logs --tail 40 web
+fi
+exit $status
