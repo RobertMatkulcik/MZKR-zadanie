@@ -181,6 +181,22 @@ class CheckoutTest < ActionDispatch::IntegrationTest
     assert_includes policy, "frame-ancestors 'none'"
   end
 
+  test "customer sees the history of the order" do
+    post cart_items_path, params: { product_id: products(:guitar).id }
+    post orders_path, params: @order_params
+    order = Order.last
+    order.transition_to(:paid, by: admin_users(:admin))
+    order.transition_to(:shipped)
+
+    get order_path(order)
+
+    assert_select ".timeline li", count: 3
+    assert_select ".timeline li strong", text: "Paid"
+    assert_select ".timeline li strong", text: "Shipped"
+    # Names of administrators are not shown to customers.
+    assert_select ".timeline .hint", count: 0
+  end
+
   test "missing order parameters respond with 400" do
     post cart_items_path, params: { product_id: products(:guitar).id }
 

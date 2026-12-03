@@ -7,7 +7,28 @@ class Order < ApplicationRecord
   # Accounting documents are kept; an order that has them cannot be deleted.
   has_many :invoices, -> { order(:id) }, dependent: :restrict_with_error, inverse_of: :order
 
-  enum :status, { received: 0, shipped: 1, cancelled: 2 }
+  # The numbers are stored in the database; new statuses get new numbers.
+  enum :status, { received: 0, shipped: 1, cancelled: 2, paid: 3, processing: 4, delivered: 5 }
+
+  # Allowed changes of status. An order only moves forward: it can skip
+  # a step (cash on delivery is never "paid" before it ships), but it can
+  # never go back, and it can be cancelled only until it is shipped.
+  TRANSITIONS = {
+    "received" => %w[paid processing shipped cancelled],
+    "paid" => %w[processing shipped cancelled],
+    "processing" => %w[shipped cancelled],
+    "shipped" => %w[delivered],
+    "delivered" => [],
+    "cancelled" => []
+  }.freeze
+
+  # Statuses in which the order still waits to be shipped.
+  OPEN_STATUSES = %w[received paid processing].freeze
+
+  has_many :status_changes, -> { chronological }, class_name: "OrderStatusChange",
+                                                  dependent: :delete_all, inverse_of: :order
+
+  scope :open, -> { where(status: OPEN_STATUSES) }
 
   # Accepts "81101" as well as "811 01"; stored in the latter form.
   POSTAL_CODE_FORMAT = /\A\d{3} \d{2}\z/
@@ -85,35 +106,44 @@ class Order < ApplicationRecord
       end
 
       Invoice.issue_for(order)
+      order.status_changes.create!(to_status: order.status)
     end
 
     order
   end
 
-  # Returns false when the order is not waiting for shipment any more.
-  def ship
-    with_lock do
-      next false unless received?
+  def next_statuses
+    TRANSITIONS.fetch(status)
+  end
 
-      shipped!
+  # Moves the order to another status and records the change in its timeline.
+  # Returns false when the change is not allowed from the current status.
+  # The row is locked, so two simultaneous changes cannot both succeed.
+  def transition_to(new_status, by: nil)
+    new_status = new_status.to_s
+
+    with_lock do
+      next false unless next_statuses.include?(new_status)
+
+      previous = status
+      cancel_effects if new_status == "cancelled"
+      # Only the status is written. Delivery details are not validated again:
+      # an order placed under older rules must still be able to move on.
+      update_columns(status: new_status, updated_at: Time.current)
+      status_changes.create!(from_status: previous, to_status: new_status, admin_user: by)
+
+      true
     end
   end
 
-  # Cancels the order and puts the ordered quantities back in stock.
-  def cancel
-    with_lock do
-      next false unless received?
+  def ship(by: nil)
+    transition_to(:shipped, by: by)
+  end
 
-      order_items.each do |item|
-        product = item.product.lock!
-        product.update!(stock: product.stock + item.quantity)
-      end
-
-      # The invoice is not deleted; a credit note reverses it.
-      Invoice.issue_credit_note_for(self)
-
-      cancelled!
-    end
+  # Cancels the order, puts the ordered quantities back in stock and reverses
+  # the invoice with a credit note.
+  def cancel(by: nil)
+    transition_to(:cancelled, by: by)
   end
 
   # The invoice issued when the order was placed.
@@ -141,6 +171,16 @@ class Order < ApplicationRecord
   end
 
   private
+    def cancel_effects
+      order_items.each do |item|
+        product = item.product.lock!
+        product.update!(stock: product.stock + item.quantity)
+      end
+
+      # The invoice is not deleted; a credit note reverses it.
+      Invoice.issue_credit_note_for(self)
+    end
+
     def coupon_must_be_usable
       errors.add(:base, :coupon_invalid, code: coupon_code) unless applied_coupon&.usable?
     end

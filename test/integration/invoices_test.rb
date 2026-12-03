@@ -77,7 +77,7 @@ class InvoicesTest < ActionDispatch::IntegrationTest
     log_in_as_admin
 
     assert_difference -> { Invoice.credit_note.count }, 1 do
-      patch cancel_admin_order_path(@order)
+      patch status_admin_order_path(@order), params: { status: "cancelled" }
     end
 
     get admin_order_path(@order)

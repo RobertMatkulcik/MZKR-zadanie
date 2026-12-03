@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_131500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_133000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -112,6 +112,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_131500) do
     t.check_constraint "quantity > 0", name: "order_items_quantity_positive"
   end
 
+  create_table "order_status_changes", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.integer "from_status"
+    t.integer "to_status", null: false
+    t.bigint "admin_user_id"
+    t.datetime "created_at", null: false
+    t.index ["admin_user_id"], name: "index_order_status_changes_on_admin_user_id"
+    t.index ["order_id"], name: "index_order_status_changes_on_order_id"
+  end
+
   create_table "orders", force: :cascade do |t|
     t.string "token", null: false
     t.integer "status", default: 0, null: false
@@ -176,6 +186,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_131500) do
   add_foreign_key "invoices", "orders"
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products"
+  add_foreign_key "order_status_changes", "admin_users"
+  add_foreign_key "order_status_changes", "orders"
   add_foreign_key "orders", "customers"
   add_foreign_key "product_parameters", "category_parameters"
   add_foreign_key "product_parameters", "products"

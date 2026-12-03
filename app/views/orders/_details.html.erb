@@ -54,6 +54,19 @@
 
 <p><%= t("checkout.payment") %></p>
 
+<h2><%= t("orders.timeline") %></h2>
+<ol class="timeline">
+  <% order.status_changes.each do |change| %>
+    <li>
+      <time datetime="<%= change.created_at.iso8601 %>"><%= l change.created_at, format: :short %></time>
+      <strong><%= t("orders.statuses.#{change.to_status}") %></strong>
+      <% if local_assigns[:show_admin] && change.admin_user %>
+        <span class="hint"><%= change.admin_user.name %></span>
+      <% end %>
+    </li>
+  <% end %>
+</ol>
+
 <% if order.invoices.any? %>
   <h2><%= t("invoices.documents") %></h2>
   <ul class="documents">

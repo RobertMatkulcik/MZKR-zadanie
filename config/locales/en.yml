@@ -63,9 +63,13 @@ en:
     status: Status
     coupon: "Coupon %{code}"
     note: Note
+    timeline: Order history
     statuses:
       received: Received
+      paid: Paid
+      processing: Processing
       shipped: Shipped
+      delivered: Delivered
       cancelled: Cancelled
   invoices:
     documents: Documents

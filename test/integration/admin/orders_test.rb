@@ -21,7 +21,7 @@ module Admin
       get admin_order_path(@order)
       assert_redirected_to new_admin_session_path
 
-      patch cancel_admin_order_path(@order)
+      patch status_admin_order_path(@order), params: { status: "cancelled" }
       assert_redirected_to new_admin_session_path
       assert @order.reload.received?
     end
@@ -32,7 +32,7 @@ module Admin
       get admin_orders_path
       assert_redirected_to new_admin_session_path
 
-      patch cancel_admin_order_path(@order)
+      patch status_admin_order_path(@order), params: { status: "cancelled" }
       assert_redirected_to new_admin_session_path
       assert @order.reload.received?
     end
@@ -61,7 +61,7 @@ module Admin
     test "marks an order as shipped" do
       log_in_as_admin
 
-      patch ship_admin_order_path(@order)
+      patch status_admin_order_path(@order), params: { status: "shipped" }
 
       assert_redirected_to admin_order_path(@order)
       assert @order.reload.shipped?
@@ -70,7 +70,7 @@ module Admin
     test "cancels an order and returns the stock" do
       log_in_as_admin
 
-      patch cancel_admin_order_path(@order)
+      patch status_admin_order_path(@order), params: { status: "cancelled" }
 
       assert_redirected_to admin_order_path(@order)
       assert @order.reload.cancelled?
@@ -81,11 +81,48 @@ module Admin
       log_in_as_admin
       @order.ship
 
-      patch cancel_admin_order_path(@order)
+      patch status_admin_order_path(@order), params: { status: "cancelled" }
       follow_redirect!
 
-      assert_select ".flash-alert", text: "Only a received order can be cancelled."
+      assert_select ".flash-alert", text: "This change of status is not allowed."
       assert @order.reload.shipped?
+    end
+
+    test "walks an order through its statuses and shows the timeline" do
+      log_in_as_admin
+
+      get admin_order_path(@order)
+      assert_select "button", text: "Mark as paid"
+      assert_select "button", text: "Mark as processing"
+      assert_select "button", text: "Mark as shipped"
+      assert_select "button", text: "Mark as cancelled"
+      assert_select "button", text: "Mark as delivered", count: 0
+
+      %w[paid processing shipped delivered].each do |status|
+        patch status_admin_order_path(@order), params: { status: status }
+        assert_redirected_to admin_order_path(@order)
+        assert_equal status, @order.reload.status
+      end
+
+      get admin_order_path(@order)
+      assert_select ".timeline li", count: 5
+      assert_select ".timeline li strong", text: "Received"
+      assert_select ".timeline li strong", text: "Delivered"
+      assert_select ".timeline li .hint", text: "Administrator", count: 4
+      assert_select "button", text: /Mark as/, count: 0
+    end
+
+    test "rejects unknown statuses and steps backwards" do
+      log_in_as_admin
+      @order.ship
+
+      [ "received", "paid", "cancelled", "nonsense", "" ].each do |status|
+        patch status_admin_order_path(@order), params: { status: status }
+        follow_redirect!
+
+        assert_select ".flash-alert", text: "This change of status is not allowed."
+        assert @order.reload.shipped?
+      end
     end
   end
 end

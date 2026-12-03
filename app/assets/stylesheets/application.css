@@ -357,6 +357,35 @@ button.link-dark:hover {
   text-transform: uppercase;
 }
 
+.timeline {
+  margin: 0;
+  padding: 0 0 0 1rem;
+  border-left: 2px solid var(--border);
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  padding: 0.3rem 0;
+}
+
+.timeline li::before {
+  position: absolute;
+  top: 0.75rem;
+  left: calc(-1rem - 6px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  content: "";
+}
+
+.timeline time {
+  display: inline-block;
+  min-width: 7.5rem;
+  color: var(--muted);
+}
+
 .documents {
   padding-left: 1.25rem;
 }

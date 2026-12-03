@@ -63,9 +63,13 @@ sk:
     status: Stav
     coupon: "Kupón %{code}"
     note: Poznámka
+    timeline: História objednávky
     statuses:
       received: Prijatá
+      paid: Zaplatená
+      processing: Vybavuje sa
       shipped: Odoslaná
+      delivered: Doručená
       cancelled: Zrušená
   invoices:
     documents: Doklady

@@ -1,12 +1,18 @@
 <h1>Order <%= @order.number %></h1>
 
-<%= render "orders/details", order: @order %>
+<%= render "orders/details", order: @order, show_admin: true %>
 
-<% if @order.received? %>
+<h2>Change status</h2>
+<% if @order.next_statuses.empty? %>
+  <p class="hint">The order is <%= @order.status.humanize.downcase %>; its status cannot be changed any more.</p>
+<% else %>
   <div class="actions">
-    <%= button_to "Mark as shipped", ship_admin_order_path(@order), method: :patch %>
-    <%= button_to "Cancel order", cancel_admin_order_path(@order), method: :patch, class: "danger" %>
+    <% @order.next_statuses.each do |status| %>
+      <%= button_to "Mark as #{status.humanize.downcase}", status_admin_order_path(@order), method: :patch,
+                    params: { status: status }, class: ("danger" if status == "cancelled") %>
+    <% end %>
   </div>
+  <p class="hint">Cancelling returns the items to stock and issues a credit note.</p>
 <% end %>
 
 <p><%= link_to "Back to orders", admin_orders_path %></p>

@@ -33,10 +33,7 @@ Rails.application.routes.draw do
     end
 
     resources :orders, only: %i[index show], param: :token do
-      member do
-        patch :ship
-        patch :cancel
-      end
+      patch :status, on: :member
     end
   end
 end

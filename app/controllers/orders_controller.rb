@@ -34,7 +34,7 @@ class OrdersController < ApplicationController
     no_store
     response.headers["X-Robots-Tag"] = "noindex, nofollow"
 
-    @order = Order.includes(:order_items).find_by!(token: params[:token])
+    @order = Order.includes(:order_items, :status_changes).find_by!(token: params[:token])
   end
 
   private

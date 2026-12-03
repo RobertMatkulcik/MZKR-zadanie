@@ -5,7 +5,7 @@ module Admin
     RECENT_ORDERS = 5
 
     def show
-      @orders_to_ship = Order.received.count
+      @orders_to_ship = Order.open.count
       @orders_today = Order.where(created_at: Time.current.all_day).count
       @orders_total = Order.count
       @customers_total = Customer.count

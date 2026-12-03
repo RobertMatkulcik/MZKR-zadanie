@@ -242,6 +242,79 @@ class OrderTest < ActiveSupport::TestCase
     assert_equal 25110, order.total_cents
   end
 
+  test "a new order starts its timeline" do
+    @cart.add(products(:guitar), 1)
+    order = Order.place(cart: @cart, attributes: @attributes)
+
+    change = order.status_changes.sole
+    assert_nil change.from_status
+    assert change.to_received?
+    assert_nil change.admin_user
+  end
+
+  test "every change of status is recorded with who made it" do
+    @cart.add(products(:guitar), 1)
+    order = Order.place(cart: @cart, attributes: @attributes)
+
+    assert order.transition_to(:paid, by: admin_users(:admin))
+    assert order.transition_to(:shipped)
+
+    assert_equal %w[received paid shipped], order.status_changes.reload.map(&:to_status)
+    assert_equal [ nil, "received", "paid" ], order.status_changes.map(&:from_status)
+    assert_equal admin_users(:admin), order.status_changes.second.admin_user
+  end
+
+  test "an order only moves forward" do
+    @cart.add(products(:guitar), 1)
+    order = Order.place(cart: @cart, attributes: @attributes)
+
+    assert order.transition_to(:processing)
+    assert_not order.transition_to(:paid)
+    assert_not order.transition_to(:received)
+    assert_not order.transition_to(:delivered)
+    assert order.transition_to(:shipped)
+    assert_not order.transition_to(:cancelled)
+    assert order.transition_to(:delivered)
+    assert_empty order.next_statuses
+    assert_equal 4, order.status_changes.count
+  end
+
+  test "status can change even when delivery details no longer pass validation" do
+    @cart.add(products(:guitar), 1)
+    order = Order.place(cart: @cart, attributes: @attributes)
+    order.update_columns(postal_code: "1", phone: "12")
+    order.reload
+
+    assert_not order.valid?
+    assert order.transition_to(:paid)
+    assert order.cancel
+    assert order.reload.cancelled?
+    assert_equal 10, products(:guitar).reload.stock
+  end
+
+  test "a rejected change leaves no trace" do
+    @cart.add(products(:guitar), 1)
+    order = Order.place(cart: @cart, attributes: @attributes)
+
+    assert_no_difference -> { OrderStatusChange.count } do
+      assert_not order.transition_to(:delivered)
+      assert_not order.transition_to("nonsense")
+    end
+    assert order.reload.received?
+  end
+
+  test "a paid or processing order can still be cancelled and returns the stock" do
+    @cart.add(products(:guitar), 3)
+    order = Order.place(cart: @cart, attributes: @attributes)
+    order.transition_to(:paid)
+    order.transition_to(:processing)
+
+    assert order.cancel
+
+    assert_equal 10, products(:guitar).reload.stock
+    assert order.invoices.any?(&:credit_note?)
+  end
+
   test "formats the order number" do
     order = Order.new(id: 42)
 
