@@ -51,6 +51,73 @@ class OrderConcurrencyTest < ActiveSupport::TestCase
     threads.map(&:value)
   end
 
+  # Runs the given blocks at once, each on its own connection, and returns
+  # their results in the same order. The number of blocks must fit into the
+  # connection pool.
+  def simultaneously(blocks)
+    assert_operator blocks.size, :<=, ActiveRecord::Base.connection_pool.size
+
+    ready = Queue.new
+    start = Queue.new
+
+    threads = blocks.map do |block|
+      Thread.new do
+        ActiveRecord::Base.connection_pool.with_connection do
+          ready << true
+          start.pop
+          block.call
+        end
+      end
+    end
+
+    blocks.size.times { ready.pop }
+    blocks.size.times { start << true }
+    threads.map(&:value)
+  end
+
+  def place(contents)
+    Order.place(cart: Cart.new(contents.transform_keys(&:to_s)), attributes: ATTRIBUTES)
+  end
+
+  test "an order changes status only once when two changes arrive together" do
+    product = create_product(stock: 5)
+    order = place(product.id => 2)
+
+    results = simultaneously(Array.new(4) { -> { Order.find(order.id).cancel } })
+
+    assert_equal 1, results.count(true)
+    # The stock was returned exactly once.
+    assert_equal 5, product.reload.stock
+    assert_equal 2, order.status_changes.count
+  end
+
+  test "cancellations and new orders with the same products do not deadlock" do
+    first = create_product(stock: 20)
+    second = create_product(stock: 20)
+    # Items are stored in the opposite order to the one used for locking.
+    existing = Array.new(2) { place(second.id => 1, first.id => 1) }
+
+    actions = existing.map { |order| -> { Order.find(order.id).cancel } } +
+              Array.new(2) { -> { place(first.id => 1, second.id => 1).persisted? } }
+    results = simultaneously(actions)
+
+    assert results.all?
+    assert_equal 18, first.reload.stock
+    assert_equal 18, second.reload.stock
+  end
+
+  test "invoices issued at the same moment get unique consecutive numbers" do
+    product = create_product(stock: 10)
+    orders = Array.new(5) { place(product.id => 1) }
+    before = Invoice.invoice.where(year: Date.current.year).maximum(:sequence).to_i
+
+    results = simultaneously(orders.map { |order| -> { Order.find(order.id).ship } })
+
+    assert results.all?
+    sequences = Invoice.where(order: orders).pluck(:sequence).sort
+    assert_equal ((before + 1)..(before + 5)).to_a, sequences
+  end
+
   test "the last piece is sold only once" do
     product = create_product(stock: 1)
 

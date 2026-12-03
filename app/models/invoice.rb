@@ -1,6 +1,7 @@
 # An accounting document of an order: the invoice issued when the order is
-# shipped, or a credit note that reverses the invoice when the goods come back. Documents are never edited or deleted once issued; a
-# mistake or a cancellation is corrected by issuing a credit note.
+# shipped, or a credit note that reverses the invoice when the goods come
+# back. Documents are never edited or deleted once issued; an invoice is
+# corrected only by issuing a credit note.
 #
 # The document itself stores only what is not already frozen on the order
 # (number, dates, supplier). Items, prices and customer details are read from

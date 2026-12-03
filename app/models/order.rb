@@ -168,7 +168,7 @@ class Order < ApplicationRecord
     (delivered_at + WITHDRAWAL_PERIOD).to_date if delivered_at
   end
 
-  # The invoice issued when the order was placed.
+  # The invoice issued when the order was shipped; nil before that.
   def invoice
     invoices.find(&:invoice?)
   end
@@ -208,10 +208,13 @@ class Order < ApplicationRecord
       end
     end
 
+    # Products are locked in the same order as in Order.place (by id), so
+    # a cancellation and a new order with the same products cannot deadlock.
     def restock_items
-      order_items.each do |item|
-        product = item.product.lock!
-        product.update!(stock: product.stock + item.quantity)
+      quantities = order_items.to_h { |item| [ item.product_id, item.quantity ] }
+
+      Product.where(id: quantities.keys).order(:id).lock.each do |product|
+        product.update!(stock: product.stock + quantities.fetch(product.id))
       end
     end
 
