@@ -1,0 +1,16 @@
+frets:
+  category: guitars
+  name_en: Number of frets
+  name_sk: Počet pražcov
+  position: 0
+
+pickups:
+  category: guitars
+  name_en: Pickup configuration
+  position: 1
+
+pieces:
+  category: accessories
+  name_en: Pieces in pack
+  name_sk: Počet kusov v balení
+  position: 0

@@ -1,0 +1,9 @@
+guitar_frets:
+  product: guitar
+  category_parameter: frets
+  value: "22"
+
+guitar_pickups:
+  product: guitar
+  category_parameter: pickups
+  value: HSS
