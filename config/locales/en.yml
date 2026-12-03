@@ -71,6 +71,7 @@ en:
       shipped: Shipped
       delivered: Delivered
       cancelled: Cancelled
+      returned: Returned
   invoices:
     documents: Documents
     titles:

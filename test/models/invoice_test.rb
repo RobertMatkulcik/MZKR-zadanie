@@ -11,8 +11,23 @@ class InvoiceTest < ActiveSupport::TestCase
     Order.place(cart: cart, attributes: ATTRIBUTES, **options)
   end
 
-  test "an invoice is issued together with the order" do
+  def shipped_order(...)
+    place_order(...).tap(&:ship)
+  end
+
+  test "a new order has no invoice yet" do
+    order = place_order
+
+    assert_nil order.invoice
+    assert_equal 0, Invoice.count
+  end
+
+  test "the invoice is issued when the order is shipped" do
     order = place_order(quantity: 2)
+    order.transition_to(:paid)
+    assert_nil order.invoice
+
+    order.ship
 
     invoice = order.invoice
     assert invoice.invoice?
@@ -22,48 +37,55 @@ class InvoiceTest < ActiveSupport::TestCase
     assert_equal Date.current, invoice.issued_on
     assert_equal Date.current + 14.days, invoice.due_on
     assert_equal "Music Store s.r.o.", invoice.supplier["name"]
+    assert_not invoice.supplier.key?("payment_days")
   end
 
   test "invoice numbers follow each other" do
-    numbers = Array.new(3) { place_order.invoice.number }
+    numbers = Array.new(3) { shipped_order.invoice.number }
 
     year = Date.current.year
     assert_equal [ "INV-#{year}-00001", "INV-#{year}-00002", "INV-#{year}-00003" ], numbers
   end
 
-  test "a rejected order does not use up an invoice number" do
+  test "orders that are never shipped do not use up invoice numbers" do
+    shipped_order
+    place_order.cancel
     place_order
-    rejected = place_order(products(:strings), quantity: 2).tap { products(:strings).update!(stock: 0) }
-    assert rejected.persisted?
 
-    failed = place_order(products(:strings))
-    assert_not failed.persisted?
-
-    assert_equal "INV-#{Date.current.year}-00003", place_order.invoice.number
-    assert_equal 3, Invoice.count
+    assert_equal "INV-#{Date.current.year}-00002", shipped_order.invoice.number
+    assert_equal 2, Invoice.count
   end
 
   test "numbering starts again in a new year" do
-    place_order
+    shipped_order
 
     travel_to Date.new(Date.current.year + 1, 1, 2) do
-      assert_equal "INV-#{Date.current.year}-00001", place_order.invoice.number
+      assert_equal "INV-#{Date.current.year}-00001", shipped_order.invoice.number
     end
   end
 
   test "the invoice is in the currency of the order and includes the coupon" do
-    order = place_order(currency: Currency.find("CZK"), coupon: coupons(:welcome))
+    order = shipped_order(currency: Currency.find("CZK"), coupon: coupons(:welcome))
 
     assert_equal "CZK", order.invoice.currency
     assert_equal order.total_cents, order.invoice.total_cents
     assert_equal 703_080 - 70_308, order.invoice.total_cents
   end
 
-  test "cancelling an order issues a credit note that reverses the invoice" do
-    order = place_order(quantity: 2)
+  test "cancelling an order before shipping issues no document" do
+    order = place_order
+
+    assert_no_difference -> { Invoice.count } do
+      order.cancel
+    end
+  end
+
+  test "returning an order issues a credit note that reverses the invoice" do
+    order = shipped_order(quantity: 2)
+    order.transition_to(:delivered)
 
     assert_difference -> { Invoice.count }, 1 do
-      order.cancel
+      order.return
     end
 
     credit_note = order.invoices.find(&:credit_note?)
@@ -74,33 +96,27 @@ class InvoiceTest < ActiveSupport::TestCase
     assert_equal 0, order.invoices.sum(&:total_cents)
   end
 
-  test "only one credit note is issued per invoice" do
-    order = place_order
-    order.cancel
+  test "only one invoice and one credit note exist per order" do
+    order = shipped_order
+    assert_equal order.invoice, Invoice.issue_for(order)
 
-    assert_not order.reload.cancel
+    order.return
+    assert_not order.reload.return
     assert_nil Invoice.issue_credit_note_for(order)
+
     assert_equal 2, order.invoices.count
   end
 
-  test "shipping an order issues no further document" do
-    order = place_order
+  test "delivering an order issues no further document" do
+    order = shipped_order
 
     assert_no_difference -> { Invoice.count } do
-      order.ship
+      order.transition_to(:delivered)
     end
   end
 
-  test "the invoice keeps the supplier details it was issued with" do
-    invoice = place_order.invoice
-    original = Rails.application.config_for(:shop)
-
-    assert_equal original[:company_id], invoice.reload.supplier["company_id"]
-    assert_not invoice.supplier.key?("payment_days")
-  end
-
   test "an order with documents cannot be deleted" do
-    order = place_order
+    order = shipped_order
 
     assert_not order.destroy
     assert Order.exists?(order.id)

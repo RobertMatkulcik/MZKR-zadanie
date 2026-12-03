@@ -9,10 +9,20 @@
   <div class="actions">
     <% @order.next_statuses.each do |status| %>
       <%= button_to "Mark as #{status.humanize.downcase}", status_admin_order_path(@order), method: :patch,
-                    params: { status: status }, class: ("danger" if status == "cancelled") %>
+                    params: { status: status }, class: ("danger" if status.in?(%w[cancelled returned])) %>
     <% end %>
   </div>
-  <p class="hint">Cancelling returns the items to stock and issues a credit note.</p>
+  <ul class="hint">
+    <li>Shipping issues the invoice.</li>
+    <li>Cancelling (before shipping) returns the items to stock.</li>
+    <li>Returning (after shipping) returns the items to stock and issues a credit note.</li>
+    <% if @order.withdrawal_deadline %>
+      <li>
+        The customer can withdraw from the contract until <%= l @order.withdrawal_deadline %>
+        (<%= Order::WITHDRAWAL_PERIOD.in_days.to_i %> days from delivery).
+      </li>
+    <% end %>
+  </ul>
 <% end %>
 
 <p><%= link_to "Back to orders", admin_orders_path %></p>

@@ -12,7 +12,7 @@ module Admin
 
       # Revenue is kept per currency: orders store amounts in the currency
       # they were paid in and mixing them would require a conversion.
-      @revenue = Order.where.not(status: :cancelled).group(:currency).sum(:total_cents)
+      @revenue = Order.where.not(status: %i[cancelled returned]).group(:currency).sum(:total_cents)
 
       @recent_orders = Order.order(created_at: :desc).limit(RECENT_ORDERS)
       @low_stock = Product.where(stock: ..LOW_STOCK_THRESHOLD).order(:stock, :brand, :name)

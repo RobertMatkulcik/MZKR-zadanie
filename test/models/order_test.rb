@@ -275,7 +275,7 @@ class OrderTest < ActiveSupport::TestCase
     assert order.transition_to(:shipped)
     assert_not order.transition_to(:cancelled)
     assert order.transition_to(:delivered)
-    assert_empty order.next_statuses
+    assert_equal %w[returned], order.next_statuses
     assert_equal 4, order.status_changes.count
   end
 
@@ -287,8 +287,9 @@ class OrderTest < ActiveSupport::TestCase
 
     assert_not order.valid?
     assert order.transition_to(:paid)
-    assert order.cancel
-    assert order.reload.cancelled?
+    assert order.ship
+    assert order.return
+    assert order.reload.returned?
     assert_equal 10, products(:guitar).reload.stock
   end
 
@@ -312,7 +313,46 @@ class OrderTest < ActiveSupport::TestCase
     assert order.cancel
 
     assert_equal 10, products(:guitar).reload.stock
-    assert order.invoices.any?(&:credit_note?)
+    assert_empty order.invoices
+  end
+
+  test "a shipped or delivered order can be returned but not cancelled" do
+    @cart.add(products(:guitar), 3)
+    order = Order.place(cart: @cart, attributes: @attributes)
+
+    assert_not order.return
+    order.ship
+    assert_not order.cancel
+    order.transition_to(:delivered)
+    assert_equal 7, products(:guitar).reload.stock
+
+    assert order.return
+
+    assert order.reload.returned?
+    assert_equal 10, products(:guitar).reload.stock
+    assert_empty order.next_statuses
+  end
+
+  test "goods not accepted on delivery can be returned straight from shipped" do
+    @cart.add(products(:guitar), 1)
+    order = Order.place(cart: @cart, attributes: @attributes)
+    order.ship
+
+    assert order.return
+    assert_equal 10, products(:guitar).reload.stock
+  end
+
+  test "withdrawal period runs for 14 days from delivery" do
+    @cart.add(products(:guitar), 1)
+    order = Order.place(cart: @cart, attributes: @attributes)
+    order.ship
+    assert_nil order.withdrawal_deadline
+
+    travel_to Time.zone.local(2026, 12, 10, 9, 0) do
+      order.transition_to(:delivered)
+    end
+
+    assert_equal Date.new(2026, 12, 24), order.status_changes.reload && order.withdrawal_deadline
   end
 
   test "formats the order number" do

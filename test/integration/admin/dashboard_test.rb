@@ -40,13 +40,16 @@ module Admin
       shipped.ship
       place_order(products(:guitar), currency: Currency.find("CZK"))
       place_order(products(:strings)).cancel
+      returned = place_order(products(:strings))
+      returned.ship
+      returned.return
       log_in_as_admin
 
       get admin_root_path
 
       assert_select "a.tile .tile-value", text: "1"
-      assert_select ".tile", text: /3\s+Orders in total/
-      # Cancelled orders are not revenue; currencies are not mixed.
+      assert_select ".tile", text: /4\s+Orders in total/
+      # Cancelled and returned orders are not revenue; currencies are not mixed.
       assert_select "table.compact td", text: "558,00 €"
       assert_select "table.compact td", text: "7 030,80 Kč"
       assert_select "table.compact td", text: "6,50 €", count: 0

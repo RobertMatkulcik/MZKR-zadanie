@@ -1,7 +1,7 @@
 class CreateInvoices < ActiveRecord::Migration[8.1]
   def change
     # Accounting documents of an order: the invoice issued when the order is
-    # placed and, if the order is cancelled, a credit note that reverses it.
+    # shipped and, if the goods are returned, a credit note that reverses it.
     create_table :invoices do |t|
       t.references :order, null: false, foreign_key: true
       # 0 = invoice, 1 = credit note.

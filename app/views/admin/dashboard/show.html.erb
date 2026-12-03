@@ -23,7 +23,7 @@
 <% if @revenue.empty? %>
   <p class="hint">No orders yet.</p>
 <% else %>
-  <p class="hint">Sum of orders that were not cancelled, by the currency they were paid in.</p>
+  <p class="hint">Sum of orders that were not cancelled or returned, by the currency they were paid in.</p>
   <table class="compact">
     <tbody>
       <% @revenue.sort.each do |code, cents| %>

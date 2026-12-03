@@ -8,19 +8,28 @@ class Order < ApplicationRecord
   has_many :invoices, -> { order(:id) }, dependent: :restrict_with_error, inverse_of: :order
 
   # The numbers are stored in the database; new statuses get new numbers.
-  enum :status, { received: 0, shipped: 1, cancelled: 2, paid: 3, processing: 4, delivered: 5 }
+  enum :status, { received: 0, shipped: 1, cancelled: 2, paid: 3, processing: 4, delivered: 5, returned: 6 }
 
   # Allowed changes of status. An order only moves forward: it can skip
   # a step (cash on delivery is never "paid" before it ships), but it can
-  # never go back, and it can be cancelled only until it is shipped.
+  # never go back.
+  #
+  # Until it is shipped an order can be cancelled. Once the goods are on
+  # their way it can only be returned: not accepted on delivery, or sent back
+  # by the customer within the withdrawal period.
   TRANSITIONS = {
     "received" => %w[paid processing shipped cancelled],
     "paid" => %w[processing shipped cancelled],
     "processing" => %w[shipped cancelled],
-    "shipped" => %w[delivered],
-    "delivered" => [],
-    "cancelled" => []
+    "shipped" => %w[delivered returned],
+    "delivered" => %w[returned],
+    "cancelled" => [],
+    "returned" => []
   }.freeze
+
+  # Statutory period for withdrawing from a distance contract, counted from
+  # the delivery.
+  WITHDRAWAL_PERIOD = 14.days
 
   # Statuses in which the order still waits to be shipped.
   OPEN_STATUSES = %w[received paid processing].freeze
@@ -105,7 +114,6 @@ class Order < ApplicationRecord
         item.product.update!(stock: item.product.stock - item.quantity)
       end
 
-      Invoice.issue_for(order)
       order.status_changes.create!(to_status: order.status)
     end
 
@@ -126,7 +134,7 @@ class Order < ApplicationRecord
       next false unless next_statuses.include?(new_status)
 
       previous = status
-      cancel_effects if new_status == "cancelled"
+      apply_effects_of(new_status)
       # Only the status is written. Delivery details are not validated again:
       # an order placed under older rules must still be able to move on.
       update_columns(status: new_status, updated_at: Time.current)
@@ -140,10 +148,24 @@ class Order < ApplicationRecord
     transition_to(:shipped, by: by)
   end
 
-  # Cancels the order, puts the ordered quantities back in stock and reverses
-  # the invoice with a credit note.
+  # Cancels an order that has not been shipped yet and puts the ordered
+  # quantities back in stock. No invoice exists at that point.
   def cancel(by: nil)
     transition_to(:cancelled, by: by)
+  end
+
+  # Takes back a shipped or delivered order: the goods return to stock and
+  # the invoice is reversed with a credit note.
+  def return(by: nil)
+    transition_to(:returned, by: by)
+  end
+
+  # Last day on which the customer may withdraw from the contract; nil until
+  # the order is delivered.
+  def withdrawal_deadline
+    delivered_at = status_changes.select(&:to_delivered?).last&.created_at
+
+    (delivered_at + WITHDRAWAL_PERIOD).to_date if delivered_at
   end
 
   # The invoice issued when the order was placed.
@@ -171,14 +193,26 @@ class Order < ApplicationRecord
   end
 
   private
-    def cancel_effects
+    # What a change of status brings with it besides the status itself.
+    def apply_effects_of(new_status)
+      case new_status
+      when "shipped"
+        # The invoice goes out with the goods.
+        Invoice.issue_for(self)
+      when "cancelled"
+        restock_items
+      when "returned"
+        restock_items
+        # The invoice is not deleted; a credit note reverses it.
+        Invoice.issue_credit_note_for(self)
+      end
+    end
+
+    def restock_items
       order_items.each do |item|
         product = item.product.lock!
         product.update!(stock: product.stock + item.quantity)
       end
-
-      # The invoice is not deleted; a credit note reverses it.
-      Invoice.issue_credit_note_for(self)
     end
 
     def coupon_must_be_usable

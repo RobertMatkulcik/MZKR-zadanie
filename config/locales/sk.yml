@@ -71,6 +71,7 @@ sk:
       shipped: Odoslaná
       delivered: Doručená
       cancelled: Zrušená
+      returned: Vrátená
   invoices:
     documents: Doklady
     titles:

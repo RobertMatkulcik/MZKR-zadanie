@@ -8,7 +8,19 @@ class InvoicesTest < ActionDispatch::IntegrationTest
       customer_name: "Jana Nováková", email: "jana@example.com", street: "Hlavná 1", city: "Bratislava", postal_code: "811 01"
     } }
     @order = Order.last
+    @order.ship
     @invoice = @order.invoice
+  end
+
+  test "an order that was not shipped yet has no documents" do
+    post cart_items_path, params: { product_id: products(:guitar).id }
+    post orders_path, params: { order: {
+      customer_name: "Jana Nováková", email: "jana@example.com", street: "Hlavná 1", city: "Bratislava", postal_code: "811 01"
+    } }
+
+    get order_path(Order.last)
+
+    assert_select "ul.documents", count: 0
   end
 
   test "order page links to the invoice" do
@@ -50,6 +62,7 @@ class InvoicesTest < ActionDispatch::IntegrationTest
     other = Order.place(cart: cart, attributes: {
       customer_name: "Peter Kováč", email: "peter@example.com", street: "Dlhá 2", city: "Košice", postal_code: "040 01"
     })
+    other.ship
 
     get order_invoice_path(other, @invoice)
     assert_response :not_found
@@ -58,8 +71,9 @@ class InvoicesTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "a cancelled order shows a credit note with negative amounts" do
-    @order.cancel
+  test "a returned order shows a credit note with negative amounts" do
+    @order.transition_to(:delivered)
+    @order.return
     credit_note = @order.invoices.find(&:credit_note?)
 
     get order_path(@order)
@@ -73,14 +87,25 @@ class InvoicesTest < ActionDispatch::IntegrationTest
     assert_select "th.invoice-total", text: "-502,20 €"
   end
 
-  test "cancelling in the back office issues the credit note" do
+  test "shipping and returning in the back office issue the documents" do
+    post cart_items_path, params: { product_id: products(:guitar).id }
+    post orders_path, params: { order: {
+      customer_name: "Jana Nováková", email: "jana@example.com", street: "Hlavná 1", city: "Bratislava", postal_code: "811 01"
+    } }
+    order = Order.last
     log_in_as_admin
 
+    assert_difference -> { Invoice.invoice.count }, 1 do
+      patch status_admin_order_path(order), params: { status: "shipped" }
+    end
+    patch status_admin_order_path(order), params: { status: "delivered" }
+
     assert_difference -> { Invoice.credit_note.count }, 1 do
-      patch status_admin_order_path(@order), params: { status: "cancelled" }
+      patch status_admin_order_path(order), params: { status: "returned" }
     end
 
-    get admin_order_path(@order)
+    get admin_order_path(order)
     assert_select "ul.documents a", count: 2
+    assert_select ".timeline li strong", text: "Returned"
   end
 end

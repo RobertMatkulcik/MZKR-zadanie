@@ -109,7 +109,9 @@ module Admin
       assert_select ".timeline li strong", text: "Received"
       assert_select ".timeline li strong", text: "Delivered"
       assert_select ".timeline li .hint", text: "Administrator", count: 4
-      assert_select "button", text: /Mark as/, count: 0
+      assert_select "button", text: /Mark as/, count: 1
+      assert_select "button", text: "Mark as returned"
+      assert_select "li", text: /The customer can withdraw from the contract until/
     end
 
     test "rejects unknown statuses and steps backwards" do

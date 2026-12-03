@@ -1,5 +1,5 @@
-# An accounting document of an order: an invoice, or a credit note that
-# reverses an invoice. Documents are never edited or deleted once issued; a
+# An accounting document of an order: the invoice issued when the order is
+# shipped, or a credit note that reverses the invoice when the goods come back. Documents are never edited or deleted once issued; a
 # mistake or a cancellation is corrected by issuing a credit note.
 #
 # The document itself stores only what is not already frozen on the order
@@ -21,15 +21,17 @@ class Invoice < ApplicationRecord
   validates :issued_on, :currency, :total_cents, presence: true
   validates :corrected_invoice, presence: true, if: :credit_note?
 
-  # Issues the invoice for a freshly placed order. Must be called inside the
-  # transaction that creates the order, so a failed order leaves no gap in
-  # the numbering.
+  # Issues the invoice of an order that is being shipped. Called inside the
+  # transaction that changes the status, so a failed change leaves no gap in
+  # the numbering. An order has at most one invoice.
   def self.issue_for(order)
+    return order.invoice if order.invoice
+
     issue(order: order, kind: :invoice, total_cents: order.total_cents,
           due_on: Date.current + Rails.application.config_for(:shop)[:payment_days].days)
   end
 
-  # Issues a credit note reversing the invoice of a cancelled order. Returns
+  # Issues a credit note reversing the invoice of a returned order. Returns
   # nil when there is nothing to reverse or it was reversed already.
   def self.issue_credit_note_for(order)
     invoice = order.invoice
