@@ -74,6 +74,9 @@ však pre tento repozitár vypnuté.
 - **Zľavy** – zľavnená cena produktu (pôvodná cena je prečiarknutá) a zľavové
   kupóny: percentuálne alebo na pevnú sumu, s platnosťou od – do a voľbou, či
   platia aj na už zľavnené produkty.
+- **Stavy objednávky** – prijatá, zaplatená, vybavuje sa, odoslaná, doručená,
+  zrušená; každá zmena sa zapisuje do histórie, ktorú vidí zákazník aj
+  administrátor ako časovú os.
 - **Faktúry a dobropisy** – s objednávkou vznikne faktúra, pri zrušení
   objednávky dobropis. Doklady sú tlačové stránky dostupné z detailu objednávky.
 - **Zákaznícky účet** – registrácia, prihlásenie, odhlásenie, história
@@ -83,7 +86,7 @@ však pre tento repozitár vypnuté.
   meny, posledné objednávky, nízky sklad, kurzy), správa kategórií vrátane ich parametrov, správa
   produktov (cena, sklad, preklady, hodnoty parametrov), zľavové kupóny, nastavenia (ponúkané
   a predvolené jazyky a meny, ručné stiahnutie kurzov, ručný kurz), zoznam a detail
-  objednávok, označenie ako odoslaná, zrušenie (vráti tovar na sklad). Má
+  objednávok so zmenou stavu a históriou. Má
   vlastné prihlásenie oddelené od zákazníckeho.
 
 ## Predpoklady a rozhodnutia
@@ -193,6 +196,22 @@ však pre tento repozitár vypnuté.
   zmena alebo zmazanie kupónu ju nezmení.
 - Nie je súčasťou: limit počtu použití kupónu, minimálna hodnota objednávky,
   kupóny viazané na kategóriu alebo zákazníka.
+
+**Stavy objednávky**
+
+- Objednávka sa hýbe len dopredu: prijatá → zaplatená → vybavuje sa →
+  odoslaná → doručená. Krok sa dá preskočiť (dobierka nie je „zaplatená" pred
+  odoslaním), ale nedá sa vrátiť späť. Povolené prechody sú na jednom mieste
+  (`Order::TRANSITIONS`) a administrácia ponúka len tie.
+- Zrušiť sa dá len objednávka, ktorá ešte nebola odoslaná. Zrušenie vráti
+  tovar na sklad a vystaví dobropis; vrátenie už doručeného tovaru
+  (reklamácia) nie je súčasťou.
+- Každá zmena stavu sa zapíše do histórie (z akého stavu, do akého, kedy,
+  ktorý administrátor). Záznamy sa len pridávajú. Zákazník vidí časovú os bez
+  mien administrátorov.
+- Zmena stavu zamyká riadok objednávky, takže dve súbežné zmeny neprejdú obe.
+- „Zaplatená" je stav, ktorý nastavuje administrátor ručne; platobná brána
+  podľa zadania nie je implementovaná.
 
 **Faktúry a dobropisy**
 
