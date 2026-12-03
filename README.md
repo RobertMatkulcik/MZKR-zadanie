@@ -74,6 +74,8 @@ však pre tento repozitár vypnuté.
 - **Zľavy** – zľavnená cena produktu (pôvodná cena je prečiarknutá) a zľavové
   kupóny: percentuálne alebo na pevnú sumu, s platnosťou od – do a voľbou, či
   platia aj na už zľavnené produkty.
+- **Faktúry a dobropisy** – s objednávkou vznikne faktúra, pri zrušení
+  objednávky dobropis. Doklady sú tlačové stránky dostupné z detailu objednávky.
 - **Zákaznícky účet** – registrácia, prihlásenie, odhlásenie, história
   vlastných objednávok a predvyplnené údaje pri objednávke. Nákup bez
   registrácie ostáva možný.
@@ -191,6 +193,27 @@ však pre tento repozitár vypnuté.
   zmena alebo zmazanie kupónu ju nezmení.
 - Nie je súčasťou: limit počtu použití kupónu, minimálna hodnota objednávky,
   kupóny viazané na kategóriu alebo zákazníka.
+
+**Faktúry a dobropisy**
+
+- Doklady vystavuje aplikácia sama, bez externej fakturačnej služby (napr.
+  SuperFaktúra): jej API vyžaduje účet a kľúč, takže by sa projekt nedal
+  spustiť bez ďalšej konfigurácie. Vystavenie dokladu je sústredené
+  v `Invoice.issue_for` / `Invoice.issue_credit_note_for`, kam by sa volanie
+  externej služby dalo doplniť.
+- Faktúra sa vystaví v tej istej transakcii ako objednávka, so splatnosťou
+  14 dní. Doklad sa po vystavení nemení ani nemaže; zrušenie objednávky ho
+  opraví dobropisom na rovnakú sumu so záporným znamienkom.
+- Čísla dokladov tvoria súvislý rad pre každý typ a rok (`INV-2026-00001`,
+  `CN-2026-00001`). Číslovanie je serializované databázovým zámkom, takže
+  nevzniknú duplicity; odmietnutá objednávka číslo nespotrebuje.
+- Doklad si ukladá údaje dodávateľa platné v čase vystavenia (z
+  `config/shop.yml`, kde sú vzorové údaje firmy). Položky, ceny a odberateľ sa
+  čítajú z objednávky, ktorá ich má uložené ako nemennú kópiu.
+- Dodávateľ nie je platiteľ DPH, doklad preto DPH nerozpisuje.
+- Doklad je HTML stránka upravená na tlač (uloženie do PDF cez prehliadač)
+  a je dostupná len cez náhodný token objednávky. Generovanie PDF na serveri
+  a posielanie e-mailom nie je súčasťou.
 
 **Sklad a súbežnosť**
 
