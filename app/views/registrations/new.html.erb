@@ -1,11 +1,11 @@
 <h1>Register</h1>
 
-<%= form_with model: @user, url: registration_path, class: "checkout-form" do |form| %>
-  <% if @user.errors.any? %>
+<%= form_with model: @customer, url: registration_path, class: "checkout-form" do |form| %>
+  <% if @customer.errors.any? %>
     <div id="error_explanation">
       <p>The account could not be created:</p>
       <ul>
-        <% @user.errors.full_messages.each do |message| %>
+        <% @customer.errors.full_messages.each do |message| %>
           <li><%= message %></li>
         <% end %>
       </ul>

@@ -14,29 +14,26 @@ module Admin
       })
     end
 
-    test "requires a logged-in user" do
+    test "requires a logged-in administrator" do
       get admin_orders_path
-      assert_redirected_to new_session_path
+      assert_redirected_to new_admin_session_path
 
       get admin_order_path(@order)
-      assert_redirected_to new_session_path
+      assert_redirected_to new_admin_session_path
 
       patch cancel_admin_order_path(@order)
-      assert_redirected_to new_session_path
+      assert_redirected_to new_admin_session_path
       assert @order.reload.received?
     end
 
-    test "is hidden from customers" do
-      log_in_as users(:jana)
+    test "a logged-in customer has no access" do
+      log_in_as customers(:jana)
 
       get admin_orders_path
-      assert_response :not_found
-
-      get admin_order_path(@order)
-      assert_response :not_found
+      assert_redirected_to new_admin_session_path
 
       patch cancel_admin_order_path(@order)
-      assert_response :not_found
+      assert_redirected_to new_admin_session_path
       assert @order.reload.received?
     end
 

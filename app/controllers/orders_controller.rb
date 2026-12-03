@@ -1,5 +1,5 @@
 class OrdersController < ApplicationController
-  before_action :require_login, only: :index
+  before_action :require_customer, only: :index
   before_action :require_items_in_cart, only: %i[new create]
   # Slows down scripts that would place orders in bulk to drain the stock.
   rate_limit to: 10, within: 10.minutes, only: :create,
@@ -8,15 +8,15 @@ class OrdersController < ApplicationController
   # Order history of the logged-in customer.
   def index
     no_store
-    @orders = current_user.orders.order(created_at: :desc)
+    @orders = current_customer.orders.order(created_at: :desc)
   end
 
   def new
-    @order = Order.new(customer_name: current_user&.name, email: current_user&.email)
+    @order = Order.new(customer_name: current_customer&.name, email: current_customer&.email)
   end
 
   def create
-    @order = Order.place(cart: current_cart, attributes: order_params, user: current_user)
+    @order = Order.place(cart: current_cart, attributes: order_params, customer: current_customer)
 
     if @order.persisted?
       current_cart.clear

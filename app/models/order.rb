@@ -2,7 +2,7 @@ class Order < ApplicationRecord
   has_secure_token :token
 
   # Present only for orders placed by a logged-in customer.
-  belongs_to :user, optional: true
+  belongs_to :customer, optional: true
   has_many :order_items, dependent: :destroy
 
   enum :status, { received: 0, shipped: 1, cancelled: 2 }
@@ -36,9 +36,9 @@ class Order < ApplicationRecord
   # product rows are locked (SELECT ... FOR UPDATE), stock is verified against
   # fresh data, the order is saved and the stock is decreased. If anything
   # fails, nothing is written and the returned order carries the errors.
-  def self.place(cart:, attributes:, user: nil)
+  def self.place(cart:, attributes:, customer: nil)
     order = new(attributes)
-    order.user = user
+    order.customer = customer
     items = cart.items
 
     transaction do

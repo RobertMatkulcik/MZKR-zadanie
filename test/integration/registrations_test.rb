@@ -3,7 +3,7 @@ require "test_helper"
 class RegistrationsTest < ActionDispatch::IntegrationTest
   setup do
     @params = {
-      user: { name: "Eva Malá", email: "eva@example.com", password: "long-enough", password_confirmation: "long-enough" }
+      customer: { name: "Eva Malá", email: "eva@example.com", password: "long-enough", password_confirmation: "long-enough" }
     }
   end
 
@@ -11,29 +11,26 @@ class RegistrationsTest < ActionDispatch::IntegrationTest
     get new_registration_path
     assert_response :success
 
-    assert_difference -> { User.count } => 1 do
+    assert_difference -> { Customer.count } => 1, -> { AdminUser.count } => 0 do
       post registration_path, params: @params
     end
 
     assert_redirected_to root_path
     follow_redirect!
     assert_select ".user-name", text: "Eva Malá"
-    assert User.find_by!(email: "eva@example.com").customer?
   end
 
-  test "the role cannot be chosen during registration" do
-    post registration_path, params: { user: @params[:user].merge(role: "admin") }
-
-    user = User.find_by!(email: "eva@example.com")
-    assert user.customer?
+  test "a registered customer has no access to the back office" do
+    post registration_path, params: @params
 
     get admin_orders_path
-    assert_response :not_found
+
+    assert_redirected_to new_admin_session_path
   end
 
   test "shows validation errors" do
-    assert_no_difference -> { User.count } do
-      post registration_path, params: { user: { name: "", email: "jana@example.com", password: "short", password_confirmation: "other" } }
+    assert_no_difference -> { Customer.count } do
+      post registration_path, params: { customer: { name: "", email: "jana@example.com", password: "short", password_confirmation: "other" } }
     end
 
     assert_response :unprocessable_content
@@ -43,8 +40,8 @@ class RegistrationsTest < ActionDispatch::IntegrationTest
     assert_select "#error_explanation li", text: "Password confirmation doesn't match Password"
   end
 
-  test "registration page redirects a logged-in user" do
-    log_in_as users(:jana)
+  test "registration page redirects a logged-in customer" do
+    log_in_as customers(:jana)
 
     get new_registration_path
 

@@ -1,19 +1,11 @@
 <% digest = BCrypt::Password.create("secret12345", cost: BCrypt::Engine::MIN_COST) %>
 
-admin:
-  name: Administrator
-  email: admin@example.com
-  password_digest: <%= digest %>
-  role: 1
-
 jana:
   name: Jana Nováková
   email: jana@example.com
   password_digest: <%= digest %>
-  role: 0
 
 peter:
   name: Peter Kováč
   email: peter@example.com
   password_digest: <%= digest %>
-  role: 0

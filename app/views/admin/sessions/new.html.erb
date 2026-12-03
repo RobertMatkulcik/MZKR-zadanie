@@ -1,0 +1,14 @@
+<h1>Admin login</h1>
+
+<%= form_with url: admin_session_path, class: "checkout-form" do |form| %>
+  <p>
+    <%= form.label :email, "E-mail" %><br>
+    <%= form.email_field :email, value: params[:email], required: true, autofocus: true, autocomplete: "username" %>
+  </p>
+  <p>
+    <%= form.label :password %><br>
+    <%= form.password_field :password, required: true, autocomplete: "current-password" %>
+  </p>
+
+  <%= form.submit "Log in" %>
+<% end %>

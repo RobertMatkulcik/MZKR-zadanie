@@ -26,12 +26,9 @@
       <nav>
         <%= link_to "All products", root_path %>
         <%= link_to "Cart (#{current_cart.count})", cart_path, class: "cart-link" %>
-        <% if signed_in? %>
+        <% if current_customer %>
           <%= link_to "My orders", orders_path %>
-          <% if current_user.admin? %>
-            <%= link_to "Admin", admin_root_path %>
-          <% end %>
-          <span class="user-name"><%= current_user.name %></span>
+          <span class="user-name"><%= current_customer.name %></span>
           <%= button_to "Log out", session_path, method: :delete, class: "link" %>
         <% else %>
           <%= link_to "Log in", new_session_path %>
@@ -39,6 +36,14 @@
         <% end %>
       </nav>
     </header>
+
+    <% if current_admin %>
+      <div class="admin-bar">
+        <span>Administration: <%= current_admin.name %></span>
+        <%= link_to "Orders", admin_root_path %>
+        <%= button_to "Log out", admin_session_path, method: :delete, class: "link" %>
+      </div>
+    <% end %>
 
     <nav class="categories" aria-label="Categories">
       <% Category.alphabetical.each do |category| %>

@@ -5,26 +5,16 @@ class SessionsTest < ActionDispatch::IntegrationTest
     get new_session_path
     assert_response :success
 
-    log_in_as users(:jana)
+    log_in_as customers(:jana)
     assert_redirected_to root_path
     follow_redirect!
     assert_select ".user-name", text: "Jana Nováková"
-    assert_select "a", text: "Admin", count: 0
 
     delete session_path
     assert_redirected_to root_path
     follow_redirect!
     assert_select ".flash-notice", text: "You have been logged out."
     assert_select "a", text: "Log in"
-  end
-
-  test "administrator is taken to the back office" do
-    log_in_as_admin
-
-    assert_redirected_to admin_root_path
-    follow_redirect!
-    assert_response :success
-    assert_select "a", text: "Admin"
   end
 
   test "e-mail is not case sensitive" do
@@ -45,10 +35,19 @@ class SessionsTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
+  test "administrator credentials do not work in the customer login" do
+    post session_path, params: { email: admin_users(:admin).email, password: "secret12345" }
+
+    assert_response :unprocessable_content
+
+    get orders_path
+    assert_redirected_to new_session_path
+  end
+
   test "logging in and out keeps the cart" do
     post cart_items_path, params: { product_id: products(:guitar).id, quantity: 2 }
 
-    log_in_as users(:jana)
+    log_in_as customers(:jana)
     get cart_path
     assert_select "nav", text: /Cart \(2\)/
 
@@ -57,28 +56,8 @@ class SessionsTest < ActionDispatch::IntegrationTest
     assert_select "nav", text: /Cart \(2\)/
   end
 
-  test "administrator session expires after 30 minutes of inactivity" do
-    log_in_as_admin
-
-    travel 29.minutes do
-      get admin_orders_path
-      assert_response :success
-    end
-
-    # The previous request extended the session.
-    travel 50.minutes do
-      get admin_orders_path
-      assert_response :success
-    end
-
-    travel 90.minutes do
-      get admin_orders_path
-      assert_redirected_to new_session_path
-    end
-  end
-
-  test "customer session lasts longer but still expires" do
-    log_in_as users(:jana)
+  test "session stays valid for days but expires eventually" do
+    log_in_as customers(:jana)
 
     travel 2.days do
       get orders_path
@@ -92,16 +71,16 @@ class SessionsTest < ActionDispatch::IntegrationTest
   end
 
   test "session ends when the account is deleted" do
-    log_in_as users(:jana)
-    users(:jana).destroy!
+    log_in_as customers(:jana)
+    customers(:jana).destroy!
 
     get orders_path
 
     assert_redirected_to new_session_path
   end
 
-  test "login page redirects a logged-in user" do
-    log_in_as users(:jana)
+  test "login page redirects a logged-in customer" do
+    log_in_as customers(:jana)
 
     get new_session_path
 

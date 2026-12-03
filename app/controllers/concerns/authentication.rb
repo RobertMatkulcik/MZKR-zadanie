@@ -1,58 +1,72 @@
 # Session-based authentication shared by all controllers.
 #
-# The session (an encrypted cookie) holds the user id and the time of the last
-# request. A cookie cannot be revoked on the server, so every request checks
-# that the user still exists and that the session has not been idle for longer
-# than the user's timeout.
+# There are two independent logins: a customer and an administrator. Each has
+# its own keys in the session, so one can be logged in or out without
+# affecting the other.
+#
+# The session is an encrypted cookie that cannot be revoked on the server, so
+# every request checks that the account still exists and that the login has
+# not been idle for longer than the timeout of the given account type.
 module Authentication
   extend ActiveSupport::Concern
 
+  SCOPES = { customer: Customer, admin: AdminUser }.freeze
+
   included do
-    helper_method :current_user, :signed_in?
+    helper_method :current_customer, :current_admin
   end
 
   private
-    def current_user
-      return @current_user if defined?(@current_user)
+    def current_customer
+      return @current_customer if defined?(@current_customer)
 
-      @current_user = resume_session
+      @current_customer = resume_login(:customer)
     end
 
-    def signed_in?
-      current_user.present?
+    def current_admin
+      return @current_admin if defined?(@current_admin)
+
+      @current_admin = resume_login(:admin)
     end
 
-    def require_login
-      redirect_to new_session_path, alert: "Please log in to continue." unless signed_in?
+    def require_customer
+      redirect_to new_session_path, alert: "Please log in to continue." unless current_customer
     end
 
-    def log_in(user)
-      # A fresh session id after login prevents session fixation; the cart is
-      # carried over so the visitor does not lose it.
-      cart = session[:cart]
+    def require_admin
+      redirect_to new_admin_session_path, alert: "Please log in to continue." unless current_admin
+    end
+
+    def log_in(scope, account)
+      # A fresh session id after login prevents session fixation. The rest of
+      # the session (cart, the other login) is carried over.
+      carried_over = session.to_h.except("session_id", "_csrf_token")
       reset_session
-      session[:cart] = cart if cart
-      session[:user_id] = user.id
-      session[:seen_at] = Time.current.to_i
-      @current_user = user
+      carried_over.each { |key, value| session[key] = value }
+
+      session[:"#{scope}_id"] = account.id
+      session[:"#{scope}_seen_at"] = Time.current.to_i
+      instance_variable_set(:"@current_#{scope}", account)
     end
 
-    def log_out
-      session.delete(:user_id)
-      session.delete(:seen_at)
-      @current_user = nil
+    def log_out(scope)
+      session.delete(:"#{scope}_id")
+      session.delete(:"#{scope}_seen_at")
+      instance_variable_set(:"@current_#{scope}", nil)
     end
 
-    def resume_session
-      user = User.find_by(id: session[:user_id]) if session[:user_id]
-      seen_at = session[:seen_at]
+    def resume_login(scope)
+      model = SCOPES.fetch(scope)
+      id = session[:"#{scope}_id"]
+      seen_at = session[:"#{scope}_seen_at"]
+      account = model.find_by(id: id) if id
 
-      if user && seen_at.is_a?(Integer) && Time.zone.at(seen_at) > user.session_timeout.ago
-        # Sliding expiration: every request extends the session.
-        session[:seen_at] = Time.current.to_i
-        user
+      if account && seen_at.is_a?(Integer) && Time.zone.at(seen_at) > model::SESSION_TIMEOUT.ago
+        # Sliding expiration: every request extends the login.
+        session[:"#{scope}_seen_at"] = Time.current.to_i
+        account
       else
-        log_out
+        log_out(scope)
       end
     end
 end

@@ -93,6 +93,32 @@ h2 {
   text-decoration: underline;
 }
 
+.admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.5rem 1.5rem;
+  background: #7c2d12;
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+
+.admin-bar a {
+  color: #ffffff;
+}
+
+.admin-bar form {
+  margin: 0;
+}
+
+.admin-bar button.link {
+  padding: 0;
+  background: none;
+  font-weight: 400;
+  text-decoration: underline;
+}
+
 .site-header .user-name {
   color: #9fb3c8;
 }

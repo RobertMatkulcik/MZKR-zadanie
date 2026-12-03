@@ -47,11 +47,11 @@ class CheckoutTest < ActionDispatch::IntegrationTest
     post cart_items_path, params: { product_id: products(:guitar).id }
     post orders_path, params: @order_params
 
-    assert_nil Order.last.user
+    assert_nil Order.last.customer
   end
 
   test "logged-in customer gets the form prefilled and the order in their history" do
-    log_in_as users(:peter)
+    log_in_as customers(:peter)
     post cart_items_path, params: { product_id: products(:guitar).id }
 
     get new_order_path
@@ -60,7 +60,7 @@ class CheckoutTest < ActionDispatch::IntegrationTest
 
     post orders_path, params: @order_params
     order = Order.last
-    assert_equal users(:peter), order.user
+    assert_equal customers(:peter), order.customer
 
     get orders_path
     assert_response :success
@@ -68,13 +68,13 @@ class CheckoutTest < ActionDispatch::IntegrationTest
   end
 
   test "order history shows only the customer's own orders" do
-    log_in_as users(:peter)
+    log_in_as customers(:peter)
     post cart_items_path, params: { product_id: products(:guitar).id }
     post orders_path, params: @order_params
     order = Order.last
     delete session_path
 
-    log_in_as users(:jana)
+    log_in_as customers(:jana)
     get orders_path
 
     assert_response :success
@@ -91,10 +91,10 @@ class CheckoutTest < ActionDispatch::IntegrationTest
   test "the owner of an order cannot be set through the form" do
     post cart_items_path, params: { product_id: products(:guitar).id }
 
-    post orders_path, params: { order: @order_params[:order].merge(user_id: users(:jana).id, status: "shipped", total_cents: 1) }
+    post orders_path, params: { order: @order_params[:order].merge(customer_id: customers(:jana).id, status: "shipped", total_cents: 1) }
 
     order = Order.last
-    assert_nil order.user
+    assert_nil order.customer
     assert order.received?
     assert_equal 27900, order.total_cents
   end

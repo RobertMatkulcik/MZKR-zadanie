@@ -1,0 +1,4 @@
+admin:
+  name: Administrator
+  email: admin@example.com
+  password_digest: <%= BCrypt::Password.create("secret12345", cost: BCrypt::Engine::MIN_COST) %>

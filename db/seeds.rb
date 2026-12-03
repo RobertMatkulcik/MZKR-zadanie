@@ -93,22 +93,19 @@ end
 # Administrator account. Credentials come from the environment; the defaults
 # are available only in local development and tests. The password of an
 # existing administrator is never overwritten.
-admin_email = ENV.fetch("ADMIN_EMAIL", "admin@example.com")
-
-User.find_or_create_by!(email: admin_email) do |user|
-  user.name = "Administrator"
-  user.role = :admin
-  user.password = ENV.fetch("ADMIN_PASSWORD") do
+AdminUser.find_or_create_by!(email: ENV.fetch("ADMIN_EMAIL", "admin@example.com")) do |admin|
+  admin.name = "Administrator"
+  admin.password = ENV.fetch("ADMIN_PASSWORD") do
     Rails.env.local? ? "admin12345" : raise(KeyError, "ADMIN_PASSWORD must be set to create the administrator")
   end
 end
 
 # Demo customer for trying the shop out locally.
 if Rails.env.local?
-  User.find_or_create_by!(email: "customer@example.com") do |user|
-    user.name = "Jana Nováková"
-    user.password = "customer12345"
+  Customer.find_or_create_by!(email: "customer@example.com") do |customer|
+    customer.name = "Jana Nováková"
+    customer.password = "customer12345"
   end
 end
 
-puts "Seeded #{Category.count} categories, #{Product.count} products and #{User.count} users."
+puts "Seeded #{Category.count} categories, #{Product.count} products, #{Customer.count} customers and #{AdminUser.count} administrators."

@@ -18,6 +18,8 @@ Rails.application.routes.draw do
   namespace :admin do
     root "orders#index"
 
+    resource :session, only: %i[new create destroy]
+
     resources :orders, only: %i[index show], param: :token do
       member do
         patch :ship
