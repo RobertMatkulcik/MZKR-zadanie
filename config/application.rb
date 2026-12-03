@@ -36,6 +36,9 @@ module Eshop
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
 
+    # Times are stored in UTC and shown in the time zone of the shop.
+    config.time_zone = "Europe/Bratislava"
+
     # Languages of the storefront. Missing Slovak texts fall back to English.
     config.i18n.available_locales = %i[en sk]
     config.i18n.default_locale = :en
