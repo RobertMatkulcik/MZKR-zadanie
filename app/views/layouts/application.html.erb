@@ -38,18 +38,22 @@
       </nav>
 
       <div class="preferences">
-        <span class="switcher" aria-label="<%= t("nav.language") %>">
-          <% I18n.available_locales.each do |locale| %>
-            <%= button_to locale.to_s.upcase, preferences_path, method: :patch, params: { locale: locale },
-                          class: [ "link", ("active" if locale == I18n.locale) ] %>
-          <% end %>
-        </span>
-        <span class="switcher" aria-label="<%= t("nav.currency") %>">
-          <% currencies.each do |currency| %>
-            <%= button_to currency.code, preferences_path, method: :patch, params: { currency: currency.code },
-                          class: [ "link", ("active" if currency == current_currency) ] %>
-          <% end %>
-        </span>
+        <% if shop_settings.locales.many? %>
+          <span class="switcher" aria-label="<%= t("nav.language") %>">
+            <% shop_settings.locales.each do |locale| %>
+              <%= button_to locale.upcase, preferences_path, method: :patch, params: { locale: locale },
+                            class: [ "link", ("active" if locale == I18n.locale.to_s) ] %>
+            <% end %>
+          </span>
+        <% end %>
+        <% if currencies.many? %>
+          <span class="switcher" aria-label="<%= t("nav.currency") %>">
+            <% currencies.each do |currency| %>
+              <%= button_to currency.code, preferences_path, method: :patch, params: { currency: currency.code },
+                            class: [ "link", ("active" if currency == current_currency) ] %>
+            <% end %>
+          </span>
+        <% end %>
       </div>
     </header>
 

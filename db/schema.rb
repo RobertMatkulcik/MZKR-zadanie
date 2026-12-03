@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_123000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_124500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -120,6 +120,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_123000) do
     t.index ["category_id"], name: "index_products_on_category_id"
     t.check_constraint "price_cents >= 0", name: "products_price_cents_non_negative"
     t.check_constraint "stock >= 0", name: "products_stock_non_negative"
+  end
+
+  create_table "settings", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "value", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_settings_on_key", unique: true
   end
 
   add_foreign_key "category_parameters", "categories"

@@ -1,7 +1,42 @@
-<div class="toolbar">
-  <h1>Settings</h1>
-  <%= button_to "Download rates now", refresh_admin_exchange_rates_path %>
-</div>
+<h1>Settings</h1>
+
+<h2>Languages and currencies</h2>
+<p class="hint">
+  Choose what the storefront offers. Visitors see the default language and currency until they pick another one;
+  a switcher is shown only when more than one option is enabled.
+</p>
+
+<%= form_with url: admin_settings_path, method: :patch, class: "settings-form" do |form| %>
+  <fieldset>
+    <legend>Languages</legend>
+    <% ShopSettings.available_locales.each do |locale| %>
+      <label>
+        <%= check_box_tag "locales[]", locale, shop_settings.locales.include?(locale), id: "locale_#{locale}" %>
+        <%= locale.upcase %>
+      </label>
+    <% end %>
+    <label>
+      Default
+      <%= select_tag :default_locale, options_for_select(ShopSettings.available_locales.map { |locale| [ locale.upcase, locale ] }, shop_settings.default_locale) %>
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Currencies</legend>
+    <% ShopSettings.available_currencies.each do |code| %>
+      <label>
+        <%= check_box_tag "currencies[]", code, shop_settings.currencies.include?(code), id: "currency_#{code}" %>
+        <%= code %>
+      </label>
+    <% end %>
+    <label>
+      Default
+      <%= select_tag :default_currency, options_for_select(ShopSettings.available_currencies, shop_settings.default_currency) %>
+    </label>
+  </fieldset>
+
+  <%= form.submit "Save settings" %>
+<% end %>
 
 <h2>Exchange rates</h2>
 <p class="hint">
@@ -17,6 +52,8 @@
   <li>A rate set manually is not overwritten until it is switched back to automatic.</li>
   <li>Orders already placed keep the rate they were created with.</li>
 </ul>
+
+<%= button_to "Download rates now", refresh_admin_exchange_rates_path %>
 
 <table>
   <thead>

@@ -23,6 +23,7 @@ Rails.application.routes.draw do
 
     resources :categories, except: :show, param: :slug
     resources :products, except: :show
+    resource :settings, only: :update
     resources :exchange_rates, only: %i[index update], param: :currency do
       post :refresh, on: :collection
     end

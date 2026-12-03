@@ -1,14 +1,9 @@
 # Switches the language and the currency of the storefront.
 class PreferencesController < ApplicationController
   def update
-    # Only known values are stored; anything else is ignored.
-    if I18n.available_locales.map(&:to_s).include?(params[:locale])
-      session[:locale] = params[:locale]
-    end
-
-    if currencies.any? { |currency| currency.code == params[:currency] }
-      session[:currency] = params[:currency]
-    end
+    # Only enabled values are stored; anything else is ignored.
+    session[:locale] = params[:locale] if shop_settings.locales.include?(params[:locale])
+    session[:currency] = params[:currency] if shop_settings.currencies.include?(params[:currency])
 
     redirect_back_or_to root_path
   end
