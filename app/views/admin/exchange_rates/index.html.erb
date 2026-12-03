@@ -1,0 +1,54 @@
+<div class="toolbar">
+  <h1>Settings</h1>
+  <%= button_to "Download rates now", refresh_admin_exchange_rates_path %>
+</div>
+
+<h2>Exchange rates</h2>
+<p class="hint">
+  Catalogue prices are kept in EUR and converted to other currencies with the rates below.
+</p>
+<ul class="hint">
+  <li>
+    Rates are updated automatically: the National Bank of Slovakia publishes them once every working day and the
+    shop checks for a new rate every hour. The European Central Bank is used as a backup source.
+  </li>
+  <li>"Download rates now" runs the same update immediately.</li>
+  <li>When a download fails or returns a suspicious value, the last known rate stays in use.</li>
+  <li>A rate set manually is not overwritten until it is switched back to automatic.</li>
+  <li>Orders already placed keep the rate they were created with.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Currency</th>
+      <th>1 EUR =</th>
+      <th>Source</th>
+      <th>Valid on</th>
+      <th>Set manually</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @codes.each do |code| %>
+      <% rate = @rates[code] %>
+      <tr>
+        <td><%= code %></td>
+        <td><%= number_with_precision(rate&.rate || Currency.configured_rate(code), precision: 4, strip_insignificant_zeros: true) %></td>
+        <td><%= rate ? rate.source : "configuration (no download yet)" %></td>
+        <td><%= rate ? l(rate.valid_on) : "–" %></td>
+        <td>
+          <%= form_with url: admin_exchange_rate_path(code), method: :patch do |form| %>
+            <%= form.text_field :rate, inputmode: "decimal", placeholder: "24.35", size: 8, "aria-label": "Rate of #{code}" %>
+            <%= form.submit "Set" %>
+          <% end %>
+        </td>
+        <td>
+          <% if rate&.manual? %>
+            <%= button_to "Back to automatic", admin_exchange_rate_path(code), method: :patch, params: { automatic: 1 } %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
