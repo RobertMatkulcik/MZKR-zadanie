@@ -75,8 +75,8 @@ však pre tento repozitár vypnuté.
   vlastných objednávok a predvyplnené údaje pri objednávke. Nákup bez
   registrácie ostáva možný.
 - **Administrácia** – správa kategórií vrátane ich parametrov, správa
-  produktov (cena, sklad, preklady, hodnoty parametrov), nastavenie kurzov
-  (ručné stiahnutie, ručný kurz), zoznam a detail
+  produktov (cena, sklad, preklady, hodnoty parametrov), nastavenia (ponúkané
+  a predvolené jazyky a meny, ručné stiahnutie kurzov, ručný kurz), zoznam a detail
   objednávok, označenie ako odoslaná, zrušenie (vráti tovar na sklad). Má
   vlastné prihlásenie oddelené od zákazníckeho.
 
@@ -121,8 +121,13 @@ však pre tento repozitár vypnuté.
 
 **Jazyky a meny**
 
-- Jazyk a mena sú voľbou návštevníka uloženou v session; predvolená je
-  angličtina a euro. Jazyk v URL (`/sk/...`) by bol lepší pre vyhľadávače, je
+- Ktoré jazyky a meny obchod ponúka a ktoré sú predvolené, nastavuje
+  administrátor (Settings); bez nastavenia sú zapnuté všetky a predvolená je
+  angličtina a euro. Ktoré jazyky a meny vôbec existujú, určuje aplikácia
+  (preklady v `config/locales`, zoznam mien v `config/currencies.yml`).
+- Nastavenia sa čítajú tolerantne: chýbajúce alebo neplatné hodnoty znamenajú
+  „všetko zapnuté", takže obchod má vždy aspoň jeden jazyk a menu.
+- Jazyk a mena sú voľbou návštevníka uloženou v session. Jazyk v URL (`/sk/...`) by bol lepší pre vyhľadávače, je
   uvedený medzi ďalšími krokmi.
 - Preklady rozhrania sú v `config/locales`. Preklady obsahu katalógu sú
   v stĺpcoch podľa jazyka (`name_en`, `name_sk`); chýbajúci slovenský text sa
