@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Eshop" %></title>
+    <title><%= content_for(:title) || "Music Store" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Eshop">
@@ -20,15 +20,19 @@
   </head>
 
   <body>
-    <nav>
-      <%= link_to "All products", root_path %> |
-      <%= link_to "Cart (#{current_cart.count})", cart_path %> |
-      <%= link_to "Admin", admin_root_path %>
-    </nav>
+    <header class="site-header">
+      <%= link_to "Music Store", root_path, class: "brand" %>
 
-    <nav aria-label="Categories">
+      <nav>
+        <%= link_to "All products", root_path %>
+        <%= link_to "Cart (#{current_cart.count})", cart_path, class: "cart-link" %>
+        <%= link_to "Admin", admin_root_path %>
+      </nav>
+    </header>
+
+    <nav class="categories" aria-label="Categories">
       <% Category.alphabetical.each do |category| %>
-        <%= link_to category.name, category %>
+        <%= link_to category.name, category, class: ("active" if current_page?(category_path(category))) %>
       <% end %>
     </nav>
 

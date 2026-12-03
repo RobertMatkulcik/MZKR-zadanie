@@ -109,7 +109,8 @@ však pre tento repozitár vypnuté.
 - Databáza je PostgreSQL, beží ako samostatná služba v Docker Compose.
   Prístupové údaje sa berú z premenných prostredia (`DB_HOST`, `DB_USER`,
   `DB_PASSWORD`); hodnoty v `compose.yaml` sú určené len na lokálny beh.
-- Rozhranie je čisté HTML renderované na serveri, bez JavaScriptu, v angličtine.
+- Rozhranie je HTML renderované na serveri s jedným súborom čistého CSS, bez
+  JavaScriptu a bez build kroku, v angličtine.
 - Docker image je určený na vývoj a kontrolu zadania, nie na produkčné nasadenie.
 
 ## Čo by nasledovalo

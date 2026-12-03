@@ -39,8 +39,8 @@
     </tfoot>
   </table>
 
-  <p>
-    <%= link_to "Continue shopping", products_path %> |
-    <%= link_to "Proceed to checkout", new_order_path %>
+  <p class="actions">
+    <%= link_to "Continue shopping", products_path %>
+    <%= link_to "Proceed to checkout", new_order_path, class: "button" %>
   </p>
 <% end %>

@@ -1,5 +1,5 @@
 <% if product.in_stock? %>
-  In stock (<%= product.stock %> pcs)
+  <span class="stock stock-in">In stock (<%= product.stock %> pcs)</span>
 <% else %>
-  Sold out
+  <span class="stock stock-out">Sold out</span>
 <% end %>

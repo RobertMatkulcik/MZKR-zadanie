@@ -30,7 +30,7 @@
 
 <h2>Delivery details</h2>
 
-<%= form_with model: @order do |form| %>
+<%= form_with model: @order, class: "checkout-form" do |form| %>
   <% if @order.errors.any? %>
     <div id="error_explanation">
       <p>The order could not be placed:</p>
